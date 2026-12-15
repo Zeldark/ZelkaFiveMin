@@ -1,5 +1,6 @@
 // Efectos visuales: confeti, fuegos artificiales y textos flotantes.
 import { useEffect, useRef, useState } from 'react';
+import { Sprite } from '../../../hub/client/Sprite.jsx';
 
 const COLORS = ['#ffcc4d', '#ff5fa2', '#4de3ff', '#5cf28a', '#c77dff', '#ffffff'];
 
@@ -93,7 +94,7 @@ export function useFloaters() {
     <div className="floaters" aria-hidden>
       {items.map((f) => (
         <div key={f.id} className={`floater ${f.kind ?? ''}`}>
-          {f.emoji && <span className="floater-emoji">{f.emoji}</span>}
+          {(f.art || f.emoji) && <Sprite className="floater-emoji" art={f.art} fallback={f.emoji} />}
           {f.text && <span className="floater-text">{f.text}</span>}
         </div>
       ))}

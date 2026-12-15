@@ -1,6 +1,15 @@
 import { SYMBOLS, WILD } from '../shared/symbols.js';
 import { Sprite } from '../../../hub/client/Sprite.jsx';
 
+/** Icono de la habilidad de un héroe. */
+export function AbilityIcon({ ability, className = '' }) {
+  if (!ability) return null;
+  return <Sprite className={className} art={`habilidades/ability-${ability.id}.png`} fallback={ability.emoji} />;
+}
+
+/** Reverso de carta (contador del mazo). */
+export const DeckIcon = () => <Sprite className="deck-icon" art="cartas/card-back.png" fallback="📚" />;
+
 export const fmtTime = (ms) => {
   const s = Math.ceil(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
