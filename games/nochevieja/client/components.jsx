@@ -1,4 +1,5 @@
 import { SYMBOLS, WILD } from '../shared/symbols.js';
+import { Sprite } from '../../../hub/client/Sprite.jsx';
 
 export const fmtTime = (ms) => {
   const s = Math.ceil(ms / 1000);
@@ -21,7 +22,7 @@ export function SymbolIcon({ symbol, dim = false }) {
   const s = SYMBOLS[symbol] ?? WILD;
   return (
     <span className={`sym ${dim ? 'dim' : ''}`} style={{ '--c': s.color }} title={s.name}>
-      {s.emoji}
+      <Sprite art={s.art} fallback={s.emoji} />
     </span>
   );
 }
@@ -36,7 +37,7 @@ export function Requirement({ needs = {}, have = {} }) {
     <div className="requirement">
       {slots.map(({ s, filled, key }) => (
         <span key={key} className={`slot ${filled ? 'filled' : ''}`} style={{ '--c': SYMBOLS[s].color }}>
-          {SYMBOLS[s].emoji}
+          <Sprite art={SYMBOLS[s].art} fallback={SYMBOLS[s].emoji} />
         </span>
       ))}
     </div>
@@ -44,19 +45,21 @@ export function Requirement({ needs = {}, have = {} }) {
 }
 
 export function cardLook(card) {
-  if (card.kind === 'wild') return { emoji: WILD.emoji, name: WILD.name, color: WILD.color };
+  if (card.kind === 'wild') return { emoji: WILD.emoji, arts: [WILD.art], name: WILD.name, color: WILD.color };
   if (card.kind === 'symbol') {
     const s = SYMBOLS[card.symbols[0]];
-    return { emoji: card.symbols.map((x) => SYMBOLS[x].emoji).join(''), name: card.symbols.map((x) => SYMBOLS[x].name).join(' + '), color: s.color };
+    return { emoji: card.symbols.map((x) => SYMBOLS[x].emoji).join(''), arts: card.symbols.map((x) => SYMBOLS[x].art), emojis: card.symbols.map((x) => SYMBOLS[x].emoji), name: card.symbols.map((x) => SYMBOLS[x].name).join(' + '), color: s.color };
   }
-  return { emoji: card.emoji ?? '❓', name: card.name ?? '', color: card.color ?? '#ffcc4d' };
+  return { emoji: card.emoji ?? '❓', arts: card.art ? [card.art] : null, name: card.name ?? '', color: card.color ?? '#ffcc4d' };
 }
 
 export function CardFace({ card, small = false }) {
   const look = cardLook(card);
   return (
     <span className={`card-face ${small ? 'small' : ''} kind-${card.kind}`} style={{ '--c': look.color }}>
-      <span className="card-emoji">{look.emoji}</span>
+      <span className="card-emoji">
+        {look.arts ? look.arts.map((a, i) => <Sprite key={i} art={a} fallback={look.emojis?.[i] ?? look.emoji} />) : look.emoji}
+      </span>
       {!small && <span className="card-name">{look.name}</span>}
     </span>
   );

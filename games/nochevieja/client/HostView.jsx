@@ -3,6 +3,7 @@ import { emitAck, useEffectListener } from '../../../hub/client/useHub.js';
 import { sfx } from '../../../hub/client/sfx.js';
 import { CardFace, EventCountdown, Requirement, Timer } from './components.jsx';
 import { Confetti, useFloaters } from './fx.jsx';
+import { Sprite, artUrl } from '../../../hub/client/Sprite.jsx';
 
 const hostAction = (a) => emitAck('game:action', a);
 
@@ -91,7 +92,7 @@ export function HostView({ hub, room, view }) {
   const { enemy } = view;
 
   return (
-    <div className={`nv-host ${flash ? `flash-${flash}` : ''} ${secs <= 10 && view.status === 'playing' ? 'hurry' : ''}`}>
+    <div style={{ '--bg-art': artUrl(view.stage?.bg) }} className={`nv-host with-bg ${flash ? `flash-${flash}` : ''} ${secs <= 10 && view.status === 'playing' ? 'hurry' : ''}`}>
       {floaters}
       <Confetti burst={burst} continuous={view.status === 'won'} />
       <header className="nv-top">
@@ -109,7 +110,7 @@ export function HostView({ hub, room, view }) {
           <section className={`enemy-card type-${enemy.type}`} key={enemy.id}>
             {enemy.type !== 'monster' && <div className="enemy-type">{{ boss: '👑 Jefe', obstacle: '🚧 Obstáculo', event: '⚡ Evento' }[enemy.type]}</div>}
             <div className="enemy-emoji" key={enemy.table?.length ?? 0}>
-              {enemy.emoji}
+              <Sprite art={enemy.art} fallback={enemy.emoji} />
             </div>
             <h2 className="enemy-name">{enemy.name}</h2>
             {enemy.type === 'event' ? (
@@ -182,13 +183,15 @@ function HeroSelect({ room, view }) {
   const pickedBy = (heroId) => room.players.filter((p) => view.picks[p.id] === heroId);
   const waiting = room.players.filter((p) => !view.picks[p.id]);
   return (
-    <div className="screen hero-select">
+    <div className="screen hero-select with-bg" style={{ '--bg-art': artUrl('fondos/bg-lobby.jpg') }}>
       <h1 className="title">Elegid vuestros héroes</h1>
       <p className="tagline">Cada uno elige en su móvil. Se pueden repetir, pero mejor variar.</p>
       <div className="hero-grid">
         {view.heroes.map((h) => (
           <div className={`hero-card ${pickedBy(h.id).length ? 'picked' : ''}`} key={h.id}>
-            <div className="hero-emoji">{h.emoji}</div>
+            <div className="hero-emoji">
+              <Sprite art={h.art} fallback={h.emoji} />
+            </div>
             <h3>{h.name}</h3>
             <p className="muted small">{h.description}</p>
             <p className="ability">
@@ -227,7 +230,7 @@ function EndOverlay({ view }) {
   return (
     <div className={`overlay ${won ? 'won' : 'lost'}`}>
       <div className="overlay-box">
-        <p className="big-emoji">{won ? '🎆' : '💀'}</p>
+        <Sprite className="big-emoji end-art" art={won ? 'pantallas/victory.png' : 'pantallas/defeat.png'} fallback={won ? '🎆' : '💀'} />
         <h1 className="title">{won ? '¡Feliz Año Nuevo!' : 'Derrota'}</h1>
         <p className="tagline">{view.reason}</p>
         <ul className="stats">
