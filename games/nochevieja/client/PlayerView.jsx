@@ -122,7 +122,7 @@ export function PlayerView({ hub, view, me }) {
       <footer className="nv-phone-bottom">
         {ability && (
           <button className="btn ability" disabled={!playing || cd > 0} onClick={() => send({ type: 'ability' }, 'ability')}>
-            <AbilityIcon ability={ability} /> {ability.name}
+            <AbilityIcon ability={ability} /> {view.doubleNext ? '¡Apuesta puesta!' : ability.name}
             <span className="small">{cd > 0 ? ` · ${Math.ceil(cd / 1000)} s` : ''}</span>
           </button>
         )}

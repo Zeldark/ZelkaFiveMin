@@ -51,6 +51,33 @@ export const HEROES = {
     deck: { magic: 8, arrow: 8, sword: 7, shield: 7, wild: 2, brindis: 2, uvas: 2, confeti: 4 },
     ability: { id: 'desviar', name: 'Premonición', emoji: '👁️', text: 'Anula un evento o manda al fondo un enemigo (no jefes)', cooldownMs: 45_000 },
   },
+  karaoke: {
+    id: 'karaoke',
+    art: 'heroes/hero-karaoke.png',
+    name: 'La Reina del Karaoke',
+    emoji: '🎤',
+    description: 'Espadas y magia. Cuando canta, todo el grupo se anima.',
+    deck: { sword: 11, magic: 10, shield: 4, arrow: 4, 'sword+magic': 3, wild: 2, brindis: 3, uvas: 1, confeti: 2 },
+    ability: { id: 'coro', name: 'Estribillo', emoji: '🎶', text: 'Los demás roban 2 cartas', cooldownMs: 40_000 },
+  },
+  portero: {
+    id: 'portero',
+    art: 'heroes/hero-portero.png',
+    name: 'El Portero de la Disco',
+    emoji: '🕶️',
+    description: 'Escudos y flechas. Aquí no entra cualquiera.',
+    deck: { shield: 11, arrow: 10, sword: 4, magic: 4, 'shield+arrow': 3, wild: 2, brindis: 2, uvas: 1, confeti: 3 },
+    ability: { id: 'portero', name: 'Lista VIP', emoji: '📋', text: 'El próximo evento se anula solo', cooldownMs: 50_000 },
+  },
+  tahur: {
+    id: 'tahur',
+    art: 'heroes/hero-tahur.png',
+    name: 'La Tahúr del Cotillón',
+    emoji: '🎲',
+    description: 'Un poco de todo y muchos comodines. Le encanta apostar.',
+    deck: { sword: 7, shield: 7, arrow: 7, magic: 7, wild: 5, brindis: 2, uvas: 3, confeti: 2 },
+    ability: { id: 'doble', name: 'Doble o nada', emoji: '🎲', text: 'Tu próxima carta cuenta doble', cooldownMs: 30_000 },
+  },
 };
 
 /** Cartas de acción. */
