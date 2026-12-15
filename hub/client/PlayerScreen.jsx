@@ -2,6 +2,7 @@
 import { useCallback, useState } from 'react';
 import { emitAck, storage, useHub } from './useHub.js';
 import { AVATARS, randomAvatar } from './avatars.js';
+import { Avatar } from './Avatar.jsx';
 import { PlayerChip } from './PlayerChip.jsx';
 import { useWakeLock } from './device.js';
 
@@ -69,7 +70,11 @@ export function PlayerScreen({ games, initialCode }) {
     <div className="screen player-lobby">
       {banner}
       <p className="muted">Sala {room.code}</p>
-      {myPlayer && <p className="big-emoji">{myPlayer.avatar}</p>}
+      {myPlayer && (
+        <p className="big-emoji">
+          <Avatar emoji={myPlayer.avatar} />
+        </p>
+      )}
       <h2>¡Hola, {myPlayer?.name}!</h2>
       <p className="muted">Mira la pantalla grande. La partida empieza cuando el host lo diga.</p>
       <ul className="player-list compact">
@@ -119,7 +124,7 @@ function JoinForm({ initialCode, onJoined }) {
       <div className="avatar-picker" role="radiogroup" aria-label="Avatar">
         {AVATARS.map((a) => (
           <button type="button" key={a} className={a === avatar ? 'selected' : ''} onClick={() => setAvatar(a)} aria-checked={a === avatar} role="radio">
-            {a}
+            <Avatar emoji={a} />
           </button>
         ))}
       </div>

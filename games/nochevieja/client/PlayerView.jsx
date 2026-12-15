@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useEffectListener } from '../../../hub/client/useHub.js';
 import { vibrate } from '../../../hub/client/device.js';
 import { Sprite } from '../../../hub/client/Sprite.jsx';
-import { CardFace, EventCountdown, Requirement, Timer } from './components.jsx';
+import { AbilityIcon, CardFace, DeckIcon, EventCountdown, Requirement, Timer } from './components.jsx';
 
 export function PlayerView({ hub, view, me }) {
   const [toast, setToast] = useState(null);
@@ -65,7 +65,7 @@ export function PlayerView({ hub, view, me }) {
               <strong>{h.name}</strong>
               <span className="block muted small">{h.description}</span>
               <span className="block small">
-                {h.ability.emoji} {h.ability.name}: {h.ability.text}
+                <AbilityIcon ability={h.ability} /> {h.ability.name}: {h.ability.text}
               </span>
             </span>
           </button>
@@ -122,12 +122,12 @@ export function PlayerView({ hub, view, me }) {
       <footer className="nv-phone-bottom">
         {ability && (
           <button className="btn ability" disabled={!playing || cd > 0} onClick={() => send({ type: 'ability' }, 'ability')}>
-            {ability.emoji} {ability.name}
+            <AbilityIcon ability={ability} /> {ability.name}
             <span className="small">{cd > 0 ? ` · ${Math.ceil(cd / 1000)} s` : ''}</span>
           </button>
         )}
         <span className="muted small">
-          {view.hero?.emoji} 📚 {view.deckCount}
+          <Sprite className="hero-mini" art={view.hero?.art} fallback={view.hero?.emoji} /> <DeckIcon /> {view.deckCount}
         </span>
       </footer>
 

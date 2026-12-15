@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { emitAck, useEffectListener } from '../../../hub/client/useHub.js';
 import { sfx } from '../../../hub/client/sfx.js';
-import { CardFace, EventCountdown, Requirement, Timer } from './components.jsx';
+import { AbilityIcon, CardFace, DeckIcon, EventCountdown, Requirement, Timer } from './components.jsx';
 import { Confetti, useFloaters } from './fx.jsx';
 import { Sprite, artUrl } from '../../../hub/client/Sprite.jsx';
+import { Avatar } from '../../../hub/client/Avatar.jsx';
 
 const hostAction = (a) => emitAck('game:action', a);
 
@@ -36,6 +37,9 @@ export function HostView({ hub, room, view }) {
     sfx(SOUND_FOR[e.type]);
     const who = nameOf(e.by);
     switch (e.type) {
+      case 'stage-start':
+        float({ art: `carteles/banner-planta${e.stage + 1}.png`, emoji: '🚪', text: e.name, kind: 'stage-banner' }, 2800);
+        break;
       case 'defeated':
         float({ emoji: '💥', text: `¡${e.enemy.name} derrotado!`, kind: 'good' });
         break;
@@ -56,7 +60,7 @@ export function HostView({ hub, room, view }) {
         break;
       case 'ability': {
         const hero = view?.heroes.find((h) => h.id === view.picks[e.by]);
-        float({ emoji: hero?.ability.emoji, text: `${who?.name ?? ''}: ${hero?.ability.name}` });
+        float({ art: hero && `habilidades/ability-${hero.ability.id}.png`, emoji: hero?.ability.emoji, text: `${who?.name ?? ''}: ${hero?.ability.name}` });
         break;
       }
       case 'boss':
@@ -109,8 +113,10 @@ export function HostView({ hub, room, view }) {
         {enemy ? (
           <section className={`enemy-card type-${enemy.type}`} key={enemy.id}>
             {enemy.type !== 'monster' && <div className="enemy-type">{{ boss: '👑 Jefe', obstacle: '🚧 Obstáculo', event: '⚡ Evento' }[enemy.type]}</div>}
-            <div className="enemy-emoji" key={enemy.table?.length ?? 0}>
-              <Sprite art={enemy.art} fallback={enemy.emoji} />
+            <div className={`enemy-frame frame-${enemy.type}`}>
+              <div className="enemy-emoji" key={enemy.table?.length ?? 0}>
+                <Sprite art={enemy.art} fallback={enemy.emoji} />
+              </div>
             </div>
             <h2 className="enemy-name">{enemy.name}</h2>
             {enemy.type === 'event' ? (
@@ -126,7 +132,9 @@ export function HostView({ hub, room, view }) {
                   {enemy.table.map(({ card, by }) => (
                     <span className="played" key={card.id}>
                       <CardFace card={card} small />
-                      <span className="by">{avatarOf(by)}</span>
+                      <span className="by">
+                        <Avatar emoji={avatarOf(by)} />
+                      </span>
                     </span>
                   ))}
                 </div>
@@ -146,7 +154,9 @@ export function HostView({ hub, room, view }) {
               return (
                 <li key={p.id} className={online ? '' : 'offline'}>
                   <span className="chip">
-                    <span className="avatar">{p.avatar}</span>
+                    <span className="avatar">
+                      <Avatar emoji={p.avatar} />
+                    </span>
                     <span>
                       <span className="name">{p.name}</span>
                       <span className="tiny block">
@@ -155,8 +165,10 @@ export function HostView({ hub, room, view }) {
                     </span>
                   </span>
                   <span className="muted small right">
-                    🃏 {p.handCount} · 📚 {p.deckCount}
-                    <span className="block">{p.cooldownMs > 0 ? `${hero?.ability.emoji} ${Math.ceil(p.cooldownMs / 1000)} s` : `${hero?.ability.emoji} lista`}</span>
+                    🃏 {p.handCount} · <DeckIcon /> {p.deckCount}
+                    <span className="block">
+                      <AbilityIcon ability={hero?.ability} /> {p.cooldownMs > 0 ? `${Math.ceil(p.cooldownMs / 1000)} s` : 'lista'}
+                    </span>
                   </span>
                 </li>
               );
@@ -195,9 +207,11 @@ function HeroSelect({ room, view }) {
             <h3>{h.name}</h3>
             <p className="muted small">{h.description}</p>
             <p className="ability">
-              {h.ability.emoji} <strong>{h.ability.name}</strong>: {h.ability.text}
+              <AbilityIcon ability={h.ability} /> <strong>{h.ability.name}</strong>: {h.ability.text}
             </p>
-            <div className="pickers">{pickedBy(h.id).map((p) => <span key={p.id} title={p.name}>{p.avatar}</span>)}</div>
+            <div className="pickers">{pickedBy(h.id).map((p) => <span key={p.id} title={p.name}>
+                  <Avatar emoji={p.avatar} />
+                </span>)}</div>
           </div>
         ))}
       </div>
@@ -230,7 +244,7 @@ function EndOverlay({ view }) {
   return (
     <div className={`overlay ${won ? 'won' : 'lost'}`}>
       <div className="overlay-box">
-        <Sprite className="big-emoji end-art" art={won ? 'pantallas/victory.png' : 'pantallas/defeat.png'} fallback={won ? '🎆' : '💀'} />
+        <Sprite className="big-emoji end-art" art={won ? 'pantallas/victory.jpg' : 'pantallas/defeat.jpg'} fallback={won ? '🎆' : '💀'} />
         <h1 className="title">{won ? '¡Feliz Año Nuevo!' : 'Derrota'}</h1>
         <p className="tagline">{view.reason}</p>
         <ul className="stats">
