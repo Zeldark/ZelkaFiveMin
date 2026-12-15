@@ -12,11 +12,23 @@ Primer juego: **Nochevieja en la Mazmorra**, un juego de cartas cooperativo y co
 
 ### Reglas
 
-- La pantalla grande muestra el enemigo actual y los símbolos que pide (⚔️ espada, 🛡️ escudo, 🏹 flecha, ✨ magia).
-- Todos juegan **a la vez, en tiempo real**: toca una carta del móvil para lanzarla. Las cartas útiles brillan; 🌟 es comodín.
-- Cuando se completa la combinación, el enemigo cae y aparece el siguiente.
-- Tras jugar, robas automáticamente hasta llenar la mano. Si una carta no te sirve, tírala con 🗑️ para robar otra (pero gastas mazo).
-- **Ganáis** si limpiáis la mazmorra. **Perdéis** si el reloj llega a 0 o el grupo se queda sin cartas.
+**Objetivo**: subir las 3 plantas de la mazmorra y derrotar al jefe final, *El Último Segundo del Año*, antes de que se acabe el reloj de cada planta.
+
+1. **Héroes**: cada jugador elige uno en el móvil. Cada héroe tiene su mazo de 40 cartas y una habilidad que se recarga con el tiempo:
+   | Héroe | Fuerte en | Habilidad |
+   | --- | --- | --- |
+   | 🍾 La Sumiller | ✨ 🛡️ | Descorche: +10 s al reloj |
+   | 🎧 El DJ Tunante | 🏹 ✨ | Remezcla: roba 3 cartas extra |
+   | 🧥 La Guardarropa | 🛡️ ⚔️ | Pase VIP: cubre un símbolo que falte |
+   | 🎆 El Pirotécnico | ⚔️ 🏹 | Traca: elimina un monstruo normal |
+   | 🔮 La Vidente de las Uvas | equilibrada | Premonición: anula un evento o manda al fondo un enemigo |
+2. **La mazmorra**: la pantalla grande muestra una carta cada vez. Todos juegan **a la vez, en tiempo real**, tocando cartas del móvil:
+   - **Monstruos** y **obstáculos** piden una combinación de símbolos (⚔️ espada, 🛡️ escudo, 🏹 flecha, ✨ magia). Al completarla, caen. 🌟 es comodín.
+   - **Eventos** ⚡ se aplican solos a los 5 segundos (perder tiempo, tirar cartas, apagón, cambio de manos…) salvo que alguien juegue **Confeti 🎊**.
+   - Al final de cada planta espera un **jefe** 👑 con una combinación enorme.
+3. **Cartas de acción**: **Brindis 🥂** (todo el grupo roba 2), **Uvas 🍇** (para el reloj 5 s), **Confeti 🎊** (anula un evento).
+4. Tras jugar, robas automáticamente hasta llenar la mano. Si una carta no te sirve, tírala con 🗑️ para robar otra (gastas mazo).
+5. **Perdéis** si el reloj llega a 0 o el grupo se queda sin cartas. Cada planta empieza con mazos nuevos y más enemigos.
 
 Si un móvil se bloquea o se recarga la página, vuelve a entrar solo en la misma sala (la sesión se guarda en el navegador). Si se recarga la pantalla host, recupera también su sala.
 

@@ -78,3 +78,58 @@
 .hand-card .discard { position: absolute; top: -6px; right: -6px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg2); cursor: pointer; font-size: 0.9rem; padding: 0; }
 .nv-phone-bottom { display: flex; justify-content: space-between; padding: 6px 4px; }
 .toast { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); background: var(--red); color: white; font-weight: 700; padding: 10px 16px; border-radius: 99px; z-index: 30; animation: fade 0.2s; white-space: nowrap; }
+
+/* ---------- Fase 3 ---------- */
+.block { display: block; }
+.right { text-align: right; }
+.grow { flex: 1; min-width: 0; }
+.center-self { align-self: center; }
+.stage-name { font-weight: 900; font-size: clamp(1.2rem, 2.2vw, 1.8rem); color: var(--gold); }
+.timer.frozen .time { color: #c6a2ff; }
+.timer.frozen .bar span { background: #a66bff; }
+
+.enemy-type { text-transform: uppercase; letter-spacing: 0.15em; font-weight: 900; font-size: 0.8em; color: var(--muted); }
+.enemy-card.type-boss { border-color: var(--gold); box-shadow: 0 0 60px #ffcc4d44, inset 0 0 80px #ffcc4d22; }
+.enemy-card.type-boss .enemy-type { color: var(--gold); }
+.enemy-card.type-obstacle { border-color: #8a7bb0; border-style: dashed; }
+.enemy-card.type-event { border-color: var(--pink); background: linear-gradient(160deg, #4a1640, var(--card)); animation: enter 0.45s cubic-bezier(.2,1.4,.4,1), shake 0.5s 0.45s; }
+.enemy-card.type-event .enemy-type { color: var(--pink); }
+.event-text { font-size: 1.3em; margin: 0; font-weight: 700; }
+@keyframes shake { 20%, 60% { transform: translateX(-8px) rotate(-1deg); } 40%, 80% { transform: translateX(8px) rotate(1deg); } }
+
+.event-countdown { position: relative; height: 26px; width: min(100%, 420px); border-radius: 99px; background: var(--bg2); overflow: hidden; display: grid; place-items: center; }
+.event-countdown span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--pink); transition: width 0.25s linear; }
+.event-countdown strong { position: relative; }
+
+.log-event, .log-event-hit { border-left: 3px solid var(--pink); }
+.log-cancel, .log-action, .log-ability { border-left: 3px solid var(--cyan); }
+.log-boss, .log-boss-defeat, .log-stage { border-left: 3px solid var(--gold); }
+
+.stats { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; width: 100%; }
+.stats li { background: var(--bg2); border-radius: 12px; padding: 10px; }
+.stats strong { display: block; font-size: 1.8rem; color: var(--gold); }
+
+/* Elegir héroe: host */
+.hero-select { padding: 32px clamp(16px, 4vw, 64px); align-items: center; text-align: center; }
+.hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; width: 100%; max-width: 1300px; }
+.hero-card { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform 0.2s, border-color 0.2s; }
+.hero-card.picked { border-color: var(--gold); transform: translateY(-6px); }
+.hero-card h3 { margin: 0; }
+.hero-card p { margin: 0; }
+.hero-emoji { font-size: 4rem; line-height: 1; }
+.hero-emoji.small { font-size: 2.4rem; }
+.ability { font-size: 0.9rem; }
+.pickers { font-size: 2rem; min-height: 2.4rem; display: flex; gap: 4px; }
+
+/* Elegir héroe: móvil */
+.hero-pick h2 { margin: 0; text-align: center; }
+.hero-option { display: flex; gap: 12px; align-items: center; text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 12px; cursor: pointer; }
+.hero-option.selected { border-color: var(--gold); box-shadow: 0 0 16px #ffcc4d55; }
+.center { text-align: center; }
+
+/* Móvil en partida */
+.nv-player.under-event .nv-phone-top { background: #4a1640; box-shadow: 0 0 0 2px var(--pink); }
+.hand { grid-auto-rows: min-content; }
+.btn.ability { padding: 12px 16px; background: linear-gradient(135deg, var(--cyan), #6b8bff); color: #041026; }
+.nv-phone-bottom { align-items: center; gap: 8px; }
+.kind-action { box-shadow: 0 0 14px var(--c); }

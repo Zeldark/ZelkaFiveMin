@@ -1,14 +1,14 @@
 // Motor autoritativo de "Nochevieja en la Mazmorra".
 import { SYMBOL_KEYS } from '../shared/symbols.js';
-import { HAND_SIZE, HEROES, MONSTERS } from './content.js';
+import { ACTIONS, BOSSES, EVENT_COUNTDOWN_MS, EVENTS, HAND_SIZE, HEROES, MONSTERS, OBSTACLES, STAGES } from './content.js';
 
 export const DEFAULT_CONFIG = {
-  stageTimeMs: 3 * 60 * 1000,
-  monstersBase: 6,
-  monstersPerPlayer: 2,
+  stages: STAGES,
+  eventCountdownMs: EVENT_COUNTDOWN_MS,
+  timeMultiplier: 1,
 };
 
-const MAX_LOG = 30;
+const MAX_LOG = 40;
 
 export function shuffle(arr, random = Math.random) {
   const a = [...arr];
@@ -19,61 +19,127 @@ export function shuffle(arr, random = Math.random) {
   return a;
 }
 
+/**
+ * Estados: heroes (elegir héroe) → playing → interlude (entre plantas) → playing … → won | lost
+ */
 export class NocheviejaGame {
   constructor({ players, api, random = Math.random, config = {} }) {
     this.api = api;
     this.random = random;
     this.config = { ...DEFAULT_CONFIG, ...config };
-    this.nextCardId = 1;
+    this.nextId = 1;
     this.log = [];
     this.players = new Map();
     this.order = players.map((p) => p.id);
-    this.handSize = HAND_SIZE[players.length] ?? 5;
-    for (const p of players) this.#addPlayer(p, HEROES.juerguista);
-
-    const count = this.config.monstersBase + this.config.monstersPerPlayer * players.length;
-    let pool = [];
-    while (pool.length < count) pool = pool.concat(shuffle(MONSTERS, random));
-    this.dungeon = pool.slice(0, count).map((m) => this.#enemy(m));
-    this.totalEnemies = this.dungeon.length;
-    this.defeated = 0;
-
-    this.status = 'playing';
-    this.timeLeftMs = this.config.stageTimeMs;
+    for (const p of players) this.players.set(p.id, { id: p.id, name: p.name, avatar: p.avatar, heroId: null, deck: [], hand: [], cooldownUntil: 0 });
+    this.status = 'heroes';
+    this.stageIndex = -1;
+    this.stats = { defeated: 0, eventsCancelled: 0, cardsPlayed: 0 };
+    this.timeLeftMs = 0;
     this.lastTick = api.now();
     this.current = null;
-    this.#reveal();
-    this.#log('¡Empieza la noche! Que no se acabe el tiempo…', 'info');
   }
 
-  // ---------- montaje ----------
-  #addPlayer(p, hero) {
-    const deck = [];
-    for (const [kind, n] of Object.entries(hero.deck)) {
-      for (let i = 0; i < n; i++) deck.push(this.#card(kind));
+  get handSize() {
+    return HAND_SIZE[this.players.size] ?? 5;
+  }
+
+  #id(prefix) {
+    return `${prefix}${this.nextId++}`;
+  }
+
+  #log(text, kind = 'info') {
+    this.log.push({ at: this.api.now(), id: this.nextId++, text, kind });
+    if (this.log.length > MAX_LOG) this.log.shift();
+  }
+
+  // ======================= Héroes =======================
+  #pickHero(player, heroId) {
+    if (!HEROES[heroId]) return { ok: false, error: 'Ese héroe no existe' };
+    player.heroId = heroId;
+    this.api.emit('hero-picked', { by: player.id, heroId });
+    return { ok: true };
+  }
+
+  #begin() {
+    const free = shuffle(Object.keys(HEROES), this.random);
+    for (const p of this.players.values()) {
+      if (!p.heroId) {
+        const taken = new Set([...this.players.values()].map((x) => x.heroId));
+        p.heroId = free.find((h) => !taken.has(h)) ?? free[0];
+      }
     }
-    const state = { id: p.id, name: p.name, avatar: p.avatar, heroId: hero.id, deck: shuffle(deck, this.random), hand: [] };
-    this.players.set(p.id, state);
-    this.#refill(state);
+    this.#startStage(0);
+    return { ok: true };
+  }
+
+  // ======================= Plantas =======================
+  #startStage(index) {
+    const stage = this.config.stages[index];
+    const n = this.players.size;
+    this.stageIndex = index;
+    this.status = 'playing';
+    this.timeLeftMs = stage.timeMs * this.config.timeMultiplier;
+    this.stageTimeMs = this.timeLeftMs;
+    this.frozenUntil = 0;
+    this.pendingExtra = 0;
+    this.lastTick = this.api.now();
+
+    // mazos y manos nuevos en cada planta
+    for (const p of this.players.values()) {
+      p.deck = this.#buildDeck(HEROES[p.heroId]);
+      p.hand = [];
+      p.cooldownUntil = 0;
+      this.#refill(p);
+    }
+
+    const pick = (list, count) => {
+      let pool = [];
+      while (pool.length < count) pool = pool.concat(shuffle(list, this.random));
+      return pool.slice(0, count);
+    };
+    const monsters = pick(MONSTERS, stage.monsters + n).map((m) => ({ ...m, type: 'monster' }));
+    const obstacles = pick(OBSTACLES, stage.obstacles).map((o) => ({ ...o, type: 'obstacle' }));
+    const events = pick(EVENTS, stage.events).map((e) => ({ ...e, eventId: e.id, type: 'event' }));
+    // el primer enemigo nunca es un evento
+    const rest = shuffle([...monsters.slice(1), ...obstacles, ...events], this.random);
+    const boss = { ...BOSSES[index % BOSSES.length], type: 'boss' };
+    boss.needs = this.#scaleBoss(boss.needs, n);
+    this.dungeon = [monsters[0], ...rest, boss].map((e) => ({ ...e, id: this.#id('e') }));
+    this.totalEnemies = this.dungeon.length;
+    this.defeatedInStage = 0;
+
+    this.#log(`🚪 ${stage.name}`, 'stage');
+    this.api.emit('stage-start', { stage: index, name: stage.name });
+    this.#reveal();
+  }
+
+  #scaleBoss(needs, n) {
+    const extra = n >= 6 ? 2 : n >= 4 ? 1 : 0;
+    return Object.fromEntries(Object.entries(needs).map(([s, k]) => [s, k + extra]));
+  }
+
+  #buildDeck(hero) {
+    const deck = [];
+    for (const [kind, count] of Object.entries(hero.deck)) {
+      for (let i = 0; i < count; i++) deck.push(this.#card(kind));
+    }
+    return shuffle(deck, this.random);
   }
 
   #card(kind) {
-    const id = `c${this.nextCardId++}`;
+    const id = this.#id('c');
     if (kind === 'wild') return { id, kind: 'wild' };
-    return { id, kind: 'symbol', symbols: [kind] };
-  }
-
-  #enemy(template) {
-    return { ...template, id: `e${this.nextCardId++}`, type: 'monster' };
+    if (ACTIONS[kind]) return { id, kind: 'action', action: kind };
+    return { id, kind: 'symbol', symbols: kind.split('+') };
   }
 
   #refill(player) {
     while (player.hand.length < this.handSize && player.deck.length) player.hand.push(player.deck.pop());
   }
 
-  #log(text, kind = 'info') {
-    this.log.push({ at: this.api.now(), text, kind });
-    if (this.log.length > MAX_LOG) this.log.shift();
+  #draw(player, n) {
+    for (let i = 0; i < n && player.deck.length; i++) player.hand.push(player.deck.pop());
   }
 
   #reveal() {
@@ -82,28 +148,53 @@ export class NocheviejaGame {
       this.current = null;
       return;
     }
+    if (enemy.type !== 'event' && enemy.type !== 'boss' && this.pendingExtra) {
+      enemy.needs = { ...enemy.needs };
+      for (let i = 0; i < this.pendingExtra; i++) {
+        const s = SYMBOL_KEYS[Math.floor(this.random() * SYMBOL_KEYS.length)];
+        enemy.needs[s] = (enemy.needs[s] ?? 0) + 1;
+      }
+      this.pendingExtra = 0;
+    }
     this.current = { enemy, have: Object.fromEntries(SYMBOL_KEYS.map((s) => [s, 0])), table: [] };
-    this.api.emit('reveal', { enemy: { name: enemy.name, emoji: enemy.emoji } });
+    if (enemy.type === 'event') {
+      this.current.endsAt = this.api.now() + this.config.eventCountdownMs;
+      this.#log(`${enemy.emoji} Evento: ${enemy.name}`, 'event');
+      this.api.emit('event', { enemy: { name: enemy.name, emoji: enemy.emoji, text: enemy.text } });
+    } else {
+      this.api.emit(enemy.type === 'boss' ? 'boss' : 'reveal', { enemy: { name: enemy.name, emoji: enemy.emoji } });
+      if (enemy.type === 'boss') this.#log(`${enemy.emoji} ¡Aparece el jefe: ${enemy.name}!`, 'boss');
+    }
   }
 
-  // ---------- reglas ----------
-  /** Cuántos símbolos faltan de cada tipo para el enemigo actual. */
+  // ======================= Reglas =======================
   missing() {
-    if (!this.current) return {};
+    if (!this.current || this.current.enemy.type === 'event') return {};
     const { enemy, have } = this.current;
-    return Object.fromEntries(Object.entries(enemy.needs).map(([s, n]) => [s, Math.max(0, n - (have[s] ?? 0))]).filter(([, n]) => n > 0));
+    return Object.fromEntries(
+      Object.entries(enemy.needs)
+        .map(([s, n]) => [s, Math.max(0, n - (have[s] ?? 0))])
+        .filter(([, n]) => n > 0),
+    );
   }
 
-  /** Qué símbolo(s) aportaría esta carta al enemigo actual. Lista vacía = no sirve. */
+  isEvent() {
+    return this.current?.enemy.type === 'event';
+  }
+
+  /** Qué aporta una carta ahora mismo. Lista vacía = no sirve. */
   contribution(card) {
+    if (card.kind === 'action') {
+      if (card.action === 'confeti') return this.isEvent() ? ['confeti'] : [];
+      return [card.action];
+    }
     const missing = { ...this.missing() };
     if (card.kind === 'wild') {
       const target = Object.keys(missing)[0];
       return target ? [target] : [];
     }
-    if (card.kind !== 'symbol') return [];
     const out = [];
-    for (const s of card.symbols) {
+    for (const s of card.symbols ?? []) {
       if (missing[s] > 0) {
         missing[s]--;
         out.push(s);
@@ -113,67 +204,211 @@ export class NocheviejaGame {
   }
 
   onAction(by, action) {
-    if (this.status !== 'playing') return { ok: false, error: 'La partida ha terminado' };
+    if (by === 'host') {
+      if (action.type === 'begin' && this.status === 'heroes') return this.#begin();
+      if (action.type === 'continue' && this.status === 'interlude') {
+        this.#startStage(this.stageIndex + 1);
+        return { ok: true };
+      }
+      return { ok: false, error: 'Ahora no' };
+    }
     const player = this.players.get(by);
     if (!player) return { ok: false, error: 'No estás en la partida' };
+    if (action.type === 'pickHero') {
+      if (this.status !== 'heroes') return { ok: false, error: 'Ya no se puede cambiar de héroe' };
+      return this.#pickHero(player, action.heroId);
+    }
+    if (this.status !== 'playing') return { ok: false, error: 'Espera a la pantalla grande' };
     switch (action.type) {
       case 'play':
         return this.#play(player, action.cardId);
       case 'discard':
         return this.#discard(player, action.cardId);
+      case 'ability':
+        return this.#ability(player);
       default:
         return { ok: false, error: 'Acción desconocida' };
     }
   }
 
-  #play(player, cardId) {
+  #take(player, cardId) {
     const idx = player.hand.findIndex((c) => c.id === cardId);
-    if (idx < 0) return { ok: false, error: 'Esa carta ya no está en tu mano' };
-    const card = player.hand[idx];
+    if (idx < 0) return null;
+    return player.hand.splice(idx, 1)[0];
+  }
+
+  #play(player, cardId) {
+    const card = player.hand.find((c) => c.id === cardId);
+    if (!card) return { ok: false, error: 'Esa carta ya no está en tu mano' };
     if (!this.current) return { ok: false, error: 'No hay enemigo' };
     const adds = this.contribution(card);
-    if (!adds.length) return { ok: false, error: 'Esa carta no hace falta ahora', code: 'not-needed' };
+    if (!adds.length) {
+      if (this.isEvent()) return { ok: false, error: 'Solo el Confeti 🎊 sirve contra un evento', code: 'not-needed' };
+      return { ok: false, error: 'Esa carta no hace falta ahora', code: 'not-needed' };
+    }
+    this.#take(player, cardId);
+    this.stats.cardsPlayed++;
 
-    player.hand.splice(idx, 1);
-    for (const s of adds) this.current.have[s]++;
-    this.current.table.push({ card, by: player.id });
+    if (card.kind === 'action') {
+      this.#playAction(player, card);
+    } else {
+      for (const s of adds) this.current.have[s]++;
+      this.current.table.push({ card, by: player.id });
+      this.api.emit('played', { by: player.id, card, adds });
+    }
     this.#refill(player);
-    this.api.emit('played', { by: player.id, card, adds });
 
-    if (Object.keys(this.missing()).length === 0) this.#defeatCurrent(player);
+    if (this.current && !this.isEvent() && Object.keys(this.missing()).length === 0) this.#defeatCurrent(player);
     this.#checkOutOfCards();
     return { ok: true };
   }
 
-  /** Tirar una carta que no sirve para robar otra (gasta mazo). */
+  #playAction(player, card) {
+    const a = ACTIONS[card.action];
+    if (card.action === 'brindis') {
+      for (const p of this.players.values()) this.#draw(p, 2);
+      this.#log(`${a.emoji} ${player.name} propone un brindis: ¡todos roban 2!`, 'action');
+    } else if (card.action === 'uvas') {
+      const now = this.api.now();
+      this.frozenUntil = Math.max(this.frozenUntil, now) + 5000;
+      this.#log(`${a.emoji} ${player.name} se come las uvas: reloj parado 5 s`, 'action');
+    } else if (card.action === 'confeti') {
+      this.#cancelEvent(player, a.emoji);
+    }
+    this.api.emit('action-card', { by: player.id, action: card.action });
+  }
+
+  #cancelEvent(player, emoji) {
+    const { enemy } = this.current;
+    this.stats.eventsCancelled++;
+    this.#log(`${emoji} ${player.name} anula «${enemy.name}»`, 'cancel');
+    this.api.emit('event-cancelled', { by: player.id, enemy: { name: enemy.name } });
+    this.#reveal();
+  }
+
   #discard(player, cardId) {
-    const idx = player.hand.findIndex((c) => c.id === cardId);
-    if (idx < 0) return { ok: false, error: 'Esa carta ya no está en tu mano' };
-    player.hand.splice(idx, 1);
+    if (!this.#take(player, cardId)) return { ok: false, error: 'Esa carta ya no está en tu mano' };
     this.#refill(player);
     this.#checkOutOfCards();
+    return { ok: true };
+  }
+
+  #ability(player) {
+    const hero = HEROES[player.heroId];
+    const ab = hero.ability;
+    const now = this.api.now();
+    if (now < player.cooldownUntil) return { ok: false, error: `Recargando: ${Math.ceil((player.cooldownUntil - now) / 1000)} s` };
+    const enemy = this.current?.enemy;
+    let text;
+    switch (ab.id) {
+      case 'tiempo':
+        this.timeLeftMs += 10_000;
+        text = 'gana 10 segundos';
+        break;
+      case 'robar':
+        this.#draw(player, 3);
+        text = 'roba 3 cartas';
+        break;
+      case 'comodin': {
+        const target = Object.keys(this.missing())[0];
+        if (!target) return { ok: false, error: 'Ahora no hay símbolos que cubrir' };
+        this.current.have[target]++;
+        this.current.table.push({ card: { id: this.#id('c'), kind: 'wild', ability: true }, by: player.id });
+        text = 'cubre un símbolo con su pase VIP';
+        break;
+      }
+      case 'petardo':
+        if (enemy?.type !== 'monster') return { ok: false, error: 'Solo funciona contra monstruos normales' };
+        text = `revienta a ${enemy.name}`;
+        break;
+      case 'desviar':
+        if (this.isEvent()) {
+          player.cooldownUntil = now + ab.cooldownMs;
+          this.#cancelEvent(player, ab.emoji);
+          this.api.emit('ability', { by: player.id, ability: ab.id });
+          return { ok: true };
+        }
+        if (!enemy || enemy.type === 'boss') return { ok: false, error: 'No funciona contra jefes' };
+        this.dungeon.splice(this.dungeon.length - 1, 0, enemy); // antes del jefe
+        text = `manda a ${enemy.name} al fondo del mazo`;
+        break;
+      default:
+        return { ok: false };
+    }
+    player.cooldownUntil = now + ab.cooldownMs;
+    this.#log(`${ab.emoji} ${player.name} usa ${ab.name}: ${text}`, 'ability');
+    this.api.emit('ability', { by: player.id, ability: ab.id });
+    if (ab.id === 'petardo') this.#defeatCurrent(player);
+    else if (ab.id === 'desviar') this.#reveal();
+    else if (ab.id === 'comodin' && Object.keys(this.missing()).length === 0) this.#defeatCurrent(player);
     return { ok: true };
   }
 
   #defeatCurrent(finisher) {
     const { enemy } = this.current;
-    this.defeated++;
+    this.stats.defeated++;
+    this.defeatedInStage++;
     this.lastDefeated = { name: enemy.name, emoji: enemy.emoji, by: finisher?.id, at: this.api.now() };
-    this.#log(`${finisher?.avatar ?? ''} ${finisher?.name ?? 'El grupo'} remata a ${enemy.emoji} ${enemy.name}`, 'defeat');
-    this.api.emit('defeated', { enemy: { name: enemy.name, emoji: enemy.emoji }, by: finisher?.id });
+    this.#log(`${finisher?.avatar ?? ''} ${finisher?.name ?? 'El grupo'} derrota a ${enemy.emoji} ${enemy.name}`, enemy.type === 'boss' ? 'boss-defeat' : 'defeat');
+    this.api.emit(enemy.type === 'boss' ? 'boss-defeated' : 'defeated', { enemy: { name: enemy.name, emoji: enemy.emoji }, by: finisher?.id });
+    if (enemy.type === 'boss') return this.#stageClear();
     this.#reveal();
-    if (!this.current) this.#finish('won');
+  }
+
+  #stageClear() {
+    this.current = null;
+    if (this.stageIndex >= this.config.stages.length - 1) return this.#finish('won');
+    this.status = 'interlude';
+    this.#log(`🎉 ¡${this.config.stages[this.stageIndex].name} superada!`, 'stage');
+    this.api.emit('stage-clear', { stage: this.stageIndex });
+  }
+
+  // ======================= Eventos =======================
+  #applyEvent() {
+    const { enemy } = this.current;
+    const players = this.order.map((id) => this.players.get(id)).filter(Boolean);
+    switch (enemy.eventId) {
+      case 'hielo':
+        this.timeLeftMs = Math.max(0, this.timeLeftMs - 15_000);
+        break;
+      case 'cunado':
+        for (const p of players) {
+          for (let i = 0; i < 2 && p.hand.length; i++) p.hand.splice(Math.floor(this.random() * p.hand.length), 1);
+        }
+        break;
+      case 'apagon':
+        for (const p of players) {
+          p.deck = shuffle([...p.deck, ...p.hand], this.random);
+          p.hand = [];
+          this.#refill(p);
+        }
+        break;
+      case 'cambio': {
+        const hands = players.map((p) => p.hand);
+        players.forEach((p, i) => (p.hand = hands[(i - 1 + hands.length) % hands.length]));
+        break;
+      }
+      case 'villancico':
+        this.pendingExtra += 2;
+        break;
+    }
+    this.#log(`${enemy.emoji} ${enemy.name}: ${enemy.text}`, 'event-hit');
+    this.api.emit('event-applied', { enemy: { name: enemy.name, emoji: enemy.emoji, text: enemy.text } });
+    this.#reveal();
+    if (this.timeLeftMs === 0) this.#finish('lost', 'Se acabó el tiempo');
+    this.#checkOutOfCards();
   }
 
   #checkOutOfCards() {
-    if (this.status !== 'playing' || !this.current) return;
+    if (this.status !== 'playing' || !this.current || this.isEvent()) return;
     const anyCards = [...this.players.values()].some((p) => p.hand.length || p.deck.length);
     if (!anyCards) this.#finish('lost', 'Os habéis quedado sin cartas');
   }
 
   #finish(result, reason) {
+    if (this.status === 'won' || this.status === 'lost') return;
     this.status = result;
-    this.reason = reason ?? (result === 'won' ? '¡Mazmorra limpia antes de las campanadas!' : 'Se acabó el tiempo');
+    this.reason = reason ?? '¡Habéis vencido al Último Segundo del Año! Feliz año nuevo 🥂';
     this.#log(result === 'won' ? '🎉 ¡Victoria!' : `💀 Derrota: ${this.reason}`, result);
     this.api.emit(result === 'won' ? 'victory' : 'defeat-game', { reason: this.reason });
   }
@@ -182,7 +417,11 @@ export class NocheviejaGame {
     const dt = now - this.lastTick;
     this.lastTick = now;
     if (this.status !== 'playing') return false;
-    this.timeLeftMs = Math.max(0, this.timeLeftMs - dt);
+    const frozenPart = Math.max(0, Math.min(now, this.frozenUntil) - (now - dt));
+    const before = this.timeLeftMs;
+    this.timeLeftMs = Math.max(0, this.timeLeftMs - (dt - frozenPart));
+    if (before > 30_000 && this.timeLeftMs <= 30_000) this.api.emit('time-warning', {});
+    if (this.isEvent() && now >= this.current.endsAt) this.#applyEvent();
     if (this.timeLeftMs === 0) this.#finish('lost', 'Se acabó el tiempo');
     return true;
   }
@@ -190,34 +429,47 @@ export class NocheviejaGame {
   onPlayerLeft(id) {
     this.players.delete(id);
     this.order = this.order.filter((x) => x !== id);
+    if (this.players.size === 0) this.#finish('lost', 'No queda nadie');
     this.#checkOutOfCards();
   }
 
-  // ---------- vistas ----------
+  // ======================= Vistas =======================
   #enemyView() {
     if (!this.current) return null;
-    const { enemy, have, table } = this.current;
-    return { id: enemy.id, type: enemy.type, name: enemy.name, emoji: enemy.emoji, needs: enemy.needs, have, table: table.map(({ card, by }) => ({ card, by })) };
+    const { enemy, have, table, endsAt } = this.current;
+    const base = { id: enemy.id, type: enemy.type, name: enemy.name, emoji: enemy.emoji };
+    if (enemy.type === 'event') return { ...base, text: enemy.text, msLeft: Math.max(0, endsAt - this.api.now()), totalMs: this.config.eventCountdownMs };
+    return { ...base, needs: enemy.needs, have, table };
   }
 
   #common() {
+    const stage = this.config.stages[this.stageIndex];
+    const now = this.api.now();
     return {
       status: this.status,
       reason: this.reason ?? null,
+      stage: stage ? { index: this.stageIndex, name: stage.name, total: this.config.stages.length } : null,
       timeLeftMs: this.timeLeftMs,
-      totalTimeMs: this.config.stageTimeMs,
+      totalTimeMs: this.stageTimeMs ?? 0,
+      frozenMs: Math.max(0, (this.frozenUntil ?? 0) - now),
       enemy: this.#enemyView(),
-      remaining: this.dungeon.length,
-      totalEnemies: this.totalEnemies,
-      defeated: this.defeated,
-      lastDefeated: this.lastDefeated ?? null,
+      remaining: this.dungeon?.length ?? 0,
+      totalEnemies: this.totalEnemies ?? 0,
+      defeatedInStage: this.defeatedInStage ?? 0,
+      stats: this.stats,
+      heroes: Object.values(HEROES).map(({ id, name, emoji, description, ability }) => ({ id, name, emoji, description, ability })),
+      picks: Object.fromEntries([...this.players.values()].map((p) => [p.id, p.heroId])),
     };
   }
 
   getHostView() {
+    const now = this.api.now();
     return {
       ...this.#common(),
-      players: this.order.map((id) => this.players.get(id)).filter(Boolean).map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, hero: HEROES[p.heroId], handCount: p.hand.length, deckCount: p.deck.length })),
+      players: this.order
+        .map((id) => this.players.get(id))
+        .filter(Boolean)
+        .map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, heroId: p.heroId, handCount: p.hand.length, deckCount: p.deck.length, cooldownMs: Math.max(0, p.cooldownUntil - now) })),
       log: this.log.slice(-8),
     };
   }
@@ -225,10 +477,12 @@ export class NocheviejaGame {
   getPlayerView(id) {
     const p = this.players.get(id);
     if (!p) return { ...this.#common(), spectator: true };
+    const hero = p.heroId ? HEROES[p.heroId] : null;
     return {
       ...this.#common(),
-      hero: HEROES[p.heroId],
-      hand: p.hand.map((c) => ({ ...c, useful: this.contribution(c).length > 0 })),
+      hero: hero && { id: hero.id, name: hero.name, emoji: hero.emoji, ability: hero.ability },
+      abilityCooldownMs: Math.max(0, p.cooldownUntil - this.api.now()),
+      hand: p.hand.map((c) => ({ ...c, ...(c.kind === 'action' ? ACTIONS[c.action] : {}), useful: this.contribution(c).length > 0 })),
       deckCount: p.deck.length,
       handSize: this.handSize,
     };
