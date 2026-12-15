@@ -5,12 +5,13 @@ export const fmtTime = (ms) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-export function Timer({ ms, total, big = false }) {
+export function Timer({ ms, total, big = false, frozenMs = 0 }) {
   const pct = total ? Math.max(0, Math.min(1, ms / total)) : 1;
-  const danger = ms <= 30_000;
+  const frozen = frozenMs > 0;
+  const danger = ms <= 30_000 && !frozen;
   return (
-    <div className={`timer ${big ? 'big' : ''} ${danger ? 'danger' : ''}`}>
-      <span className="time">⏳ {fmtTime(ms)}</span>
+    <div className={`timer ${big ? 'big' : ''} ${danger ? 'danger' : ''} ${frozen ? 'frozen' : ''}`}>
+      <span className="time">{frozen ? '🍇' : '⏳'} {fmtTime(ms)}</span>
       <span className="bar"><span style={{ width: `${pct * 100}%` }} /></span>
     </div>
   );
@@ -58,5 +59,14 @@ export function CardFace({ card, small = false }) {
       <span className="card-emoji">{look.emoji}</span>
       {!small && <span className="card-name">{look.name}</span>}
     </span>
+  );
+}
+
+export function EventCountdown({ ms, total }) {
+  return (
+    <div className="event-countdown">
+      <span style={{ width: `${Math.max(0, Math.min(1, ms / total)) * 100}%` }} />
+      <strong>{Math.ceil(ms / 1000)}</strong>
+    </div>
   );
 }
