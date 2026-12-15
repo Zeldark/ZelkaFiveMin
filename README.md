@@ -30,6 +30,11 @@ Primer juego: **Nochevieja en la Mazmorra**, un juego de cartas cooperativo y co
 4. Tras jugar, robas automáticamente hasta llenar la mano. Si una carta no te sirve, tírala con 🗑️ para robar otra (gastas mazo).
 5. **Perdéis** si el reloj llega a 0 o el grupo se queda sin cartas. Cada planta empieza con mazos nuevos y más enemigos.
 
+Consejos para la fiesta:
+
+- El sonido sale por la pantalla grande (botón 🔊 abajo a la izquierda para silenciar). Los móviles vibran con los eventos y golpes importantes (en iPhone, Safari no permite vibrar).
+- Mientras se juega, los móviles intentan mantener la pantalla encendida.
+
 Si un móvil se bloquea o se recarga la página, vuelve a entrar solo en la misma sala (la sesión se guarda en el navegador). Si se recarga la pantalla host, recupera también su sala.
 
 ## Desarrollo local
@@ -58,6 +63,7 @@ Tests: `npm test`.
 | --- | --- |
 | `PORT` | Puerto del servidor (por defecto 3000). |
 | `PUBLIC_URL` | URL pública que se pone en el QR (por defecto, la de la propia web). |
+| `NV_TIME_SCALE` | Solo para pruebas: multiplica los relojes (p. ej. `0.2` = partidas cortas). |
 
 ## Despliegue gratuito (Render)
 

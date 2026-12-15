@@ -1,9 +1,88 @@
-import { emitAck } from '../../../hub/client/useHub.js';
+import { useEffect, useState } from 'react';
+import { emitAck, useEffectListener } from '../../../hub/client/useHub.js';
+import { sfx } from '../../../hub/client/sfx.js';
 import { CardFace, EventCountdown, Requirement, Timer } from './components.jsx';
+import { Confetti, useFloaters } from './fx.jsx';
 
 const hostAction = (a) => emitAck('game:action', a);
 
-export function HostView({ room, view }) {
+const SOUND_FOR = {
+  'hero-picked': 'click',
+  'stage-start': 'stage',
+  reveal: 'reveal',
+  boss: 'boss',
+  event: 'event',
+  played: 'play',
+  'action-card': 'power',
+  ability: 'power',
+  'event-cancelled': 'cancel',
+  'event-applied': 'error',
+  defeated: 'defeat',
+  'boss-defeated': 'bossDown',
+  'stage-clear': 'victory',
+  'time-warning': 'warning',
+  victory: 'victory',
+  'defeat-game': 'lose',
+};
+
+export function HostView({ hub, room, view }) {
+  const [floaters, float] = useFloaters();
+  const [burst, setBurst] = useState(0);
+  const [flash, setFlash] = useState(null);
+
+  const nameOf = (id) => room.players.find((p) => p.id === id);
+  useEffectListener(hub, (e) => {
+    sfx(SOUND_FOR[e.type]);
+    const who = nameOf(e.by);
+    switch (e.type) {
+      case 'defeated':
+        float({ emoji: '💥', text: `¡${e.enemy.name} derrotado!`, kind: 'good' });
+        break;
+      case 'boss-defeated':
+        float({ emoji: '👑💥', text: `¡${e.enemy.name} cae!`, kind: 'good big' }, 2200);
+        setBurst((b) => b + 1);
+        break;
+      case 'event-cancelled':
+        float({ emoji: '🎊', text: `${who?.name ?? ''} lo anula`, kind: 'good' });
+        setBurst((b) => b + 1);
+        break;
+      case 'event-applied':
+        float({ emoji: e.enemy.emoji, text: e.enemy.text, kind: 'bad' }, 1800);
+        setFlash('bad');
+        break;
+      case 'action-card':
+        float({ emoji: { brindis: '🥂', uvas: '🍇', confeti: '🎊' }[e.action], text: `${who?.name ?? ''}: ${{ brindis: '¡Brindis!', uvas: '¡Uvas!', confeti: '¡Confeti!' }[e.action]}` });
+        break;
+      case 'ability': {
+        const hero = view?.heroes.find((h) => h.id === view.picks[e.by]);
+        float({ emoji: hero?.ability.emoji, text: `${who?.name ?? ''}: ${hero?.ability.name}` });
+        break;
+      }
+      case 'boss':
+        setFlash('boss');
+        break;
+      case 'stage-clear':
+      case 'victory':
+        setBurst((b) => b + 1);
+        break;
+      case 'defeat-game':
+        setFlash('bad');
+        break;
+    }
+  });
+
+  useEffect(() => {
+    if (!flash) return;
+    const t = setTimeout(() => setFlash(null), 700);
+    return () => clearTimeout(t);
+  }, [flash]);
+
+  // tic-tac en los últimos 10 segundos
+  const secs = Math.ceil((view?.timeLeftMs ?? 0) / 1000);
+  useEffect(() => {
+    if (view?.status === 'playing' && secs <= 10 && secs > 0 && !(view.frozenMs > 0)) sfx('tick');
+  }, [secs, view?.status]);
+
   if (!view) return <div className="screen center muted">Preparando la mazmorra…</div>;
   if (view.status === 'heroes') return <HeroSelect room={room} view={view} />;
 
@@ -12,7 +91,9 @@ export function HostView({ room, view }) {
   const { enemy } = view;
 
   return (
-    <div className="nv-host">
+    <div className={`nv-host ${flash ? `flash-${flash}` : ''} ${secs <= 10 && view.status === 'playing' ? 'hurry' : ''}`}>
+      {floaters}
+      <Confetti burst={burst} continuous={view.status === 'won'} />
       <header className="nv-top">
         <div className="nv-progress">
           <div className="stage-name">{view.stage?.name}</div>
@@ -27,7 +108,9 @@ export function HostView({ room, view }) {
         {enemy ? (
           <section className={`enemy-card type-${enemy.type}`} key={enemy.id}>
             {enemy.type !== 'monster' && <div className="enemy-type">{{ boss: '👑 Jefe', obstacle: '🚧 Obstáculo', event: '⚡ Evento' }[enemy.type]}</div>}
-            <div className="enemy-emoji">{enemy.emoji}</div>
+            <div className="enemy-emoji" key={enemy.table?.length ?? 0}>
+              {enemy.emoji}
+            </div>
             <h2 className="enemy-name">{enemy.name}</h2>
             {enemy.type === 'event' ? (
               <>

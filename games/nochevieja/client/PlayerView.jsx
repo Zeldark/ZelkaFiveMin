@@ -1,10 +1,34 @@
 import { useRef, useState } from 'react';
+import { useEffectListener } from '../../../hub/client/useHub.js';
+import { vibrate } from '../../../hub/client/device.js';
 import { CardFace, EventCountdown, Requirement, Timer } from './components.jsx';
 
 export function PlayerView({ hub, view, me }) {
   const [toast, setToast] = useState(null);
   const [pending, setPending] = useState(null);
   const toastTimer = useRef();
+  const [flash, setFlash] = useState(null);
+
+  useEffectListener(hub, (e) => {
+    const mine = e.by === me.id;
+    const pattern = {
+      event: [200, 100, 200],
+      boss: [400],
+      'event-applied': [80, 40, 80],
+      'event-cancelled': [30],
+      defeated: mine ? [60] : [20],
+      'boss-defeated': [100, 50, 100, 50, 300],
+      'stage-clear': [100, 50, 100],
+      'time-warning': [150, 100, 150],
+      victory: [100, 50, 100, 50, 100, 50, 500],
+      'defeat-game': [700],
+    }[e.type];
+    if (pattern) vibrate(pattern);
+    if (e.type === 'event' || e.type === 'event-applied' || e.type === 'defeat-game') setFlash('bad');
+    else if (e.type === 'defeated' || e.type === 'boss-defeated' || e.type === 'event-cancelled') setFlash('good');
+    else return;
+    setTimeout(() => setFlash(null), 500);
+  });
 
   if (!view) return <div className="screen center muted">Cargando tu mano…</div>;
   if (view.spectator) return <div className="screen center muted">Estás mirando esta partida.</div>;
@@ -18,9 +42,13 @@ export function PlayerView({ hub, view, me }) {
   const send = async (action, key) => {
     if (pending) return;
     setPending(key);
+    if (action.type === 'play') vibrate(12);
     const res = await hub.action(action);
     setPending(null);
-    if (!res?.ok) say(res?.error ?? 'No se pudo');
+    if (!res?.ok) {
+      vibrate([40, 40, 40]);
+      say(res?.error ?? 'No se pudo');
+    }
     return res;
   };
 
@@ -53,7 +81,7 @@ export function PlayerView({ hub, view, me }) {
   const cd = view.abilityCooldownMs;
 
   return (
-    <div className={`nv-player ${enemy?.type === 'event' ? 'under-event' : ''}`}>
+    <div className={`nv-player ${enemy?.type === 'event' ? 'under-event' : ''} ${flash ? `flash-${flash}` : ''}`}>
       <header className="nv-phone-top">
         <Timer ms={view.timeLeftMs} total={view.totalTimeMs} frozenMs={view.frozenMs} />
         {enemy && (
