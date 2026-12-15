@@ -1,0 +1,62 @@
+import { SYMBOLS, WILD } from '../shared/symbols.js';
+
+export const fmtTime = (ms) => {
+  const s = Math.ceil(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
+export function Timer({ ms, total, big = false }) {
+  const pct = total ? Math.max(0, Math.min(1, ms / total)) : 1;
+  const danger = ms <= 30_000;
+  return (
+    <div className={`timer ${big ? 'big' : ''} ${danger ? 'danger' : ''}`}>
+      <span className="time">⏳ {fmtTime(ms)}</span>
+      <span className="bar"><span style={{ width: `${pct * 100}%` }} /></span>
+    </div>
+  );
+}
+
+export function SymbolIcon({ symbol, dim = false }) {
+  const s = SYMBOLS[symbol] ?? WILD;
+  return (
+    <span className={`sym ${dim ? 'dim' : ''}`} style={{ '--c': s.color }} title={s.name}>
+      {s.emoji}
+    </span>
+  );
+}
+
+/** Ranuras de símbolos que pide un enemigo, iluminadas según lo que ya se ha jugado. */
+export function Requirement({ needs = {}, have = {} }) {
+  const slots = [];
+  for (const [s, n] of Object.entries(needs)) {
+    for (let i = 0; i < n; i++) slots.push({ s, filled: i < (have[s] ?? 0), key: `${s}${i}` });
+  }
+  return (
+    <div className="requirement">
+      {slots.map(({ s, filled, key }) => (
+        <span key={key} className={`slot ${filled ? 'filled' : ''}`} style={{ '--c': SYMBOLS[s].color }}>
+          {SYMBOLS[s].emoji}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export function cardLook(card) {
+  if (card.kind === 'wild') return { emoji: WILD.emoji, name: WILD.name, color: WILD.color };
+  if (card.kind === 'symbol') {
+    const s = SYMBOLS[card.symbols[0]];
+    return { emoji: card.symbols.map((x) => SYMBOLS[x].emoji).join(''), name: card.symbols.map((x) => SYMBOLS[x].name).join(' + '), color: s.color };
+  }
+  return { emoji: card.emoji ?? '❓', name: card.name ?? '', color: card.color ?? '#ffcc4d' };
+}
+
+export function CardFace({ card, small = false }) {
+  const look = cardLook(card);
+  return (
+    <span className={`card-face ${small ? 'small' : ''} kind-${card.kind}`} style={{ '--c': look.color }}>
+      <span className="card-emoji">{look.emoji}</span>
+      {!small && <span className="card-name">{look.name}</span>}
+    </span>
+  );
+}

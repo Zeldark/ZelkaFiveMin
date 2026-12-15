@@ -10,6 +10,14 @@ Primer juego: **Nochevieja en la Mazmorra**, un juego de cartas cooperativo y co
 2. Cada jugador escanea el QR (o entra en la web y escribe el código de 4 letras), pone su nombre y elige avatar.
 3. Con 2 a 6 jugadores dentro, pulsa **¡Empezar partida!** en la pantalla grande.
 
+### Reglas
+
+- La pantalla grande muestra el enemigo actual y los símbolos que pide (⚔️ espada, 🛡️ escudo, 🏹 flecha, ✨ magia).
+- Todos juegan **a la vez, en tiempo real**: toca una carta del móvil para lanzarla. Las cartas útiles brillan; 🌟 es comodín.
+- Cuando se completa la combinación, el enemigo cae y aparece el siguiente.
+- Tras jugar, robas automáticamente hasta llenar la mano. Si una carta no te sirve, tírala con 🗑️ para robar otra (pero gastas mazo).
+- **Ganáis** si limpiáis la mazmorra. **Perdéis** si el reloj llega a 0 o el grupo se queda sin cartas.
+
 Si un móvil se bloquea o se recarga la página, vuelve a entrar solo en la misma sala (la sesión se guarda en el navegador). Si se recarga la pantalla host, recupera también su sala.
 
 ## Desarrollo local

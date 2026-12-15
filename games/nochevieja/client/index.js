@@ -1,5 +1,6 @@
 import { HostView } from './HostView.jsx';
 import { PlayerView } from './PlayerView.jsx';
+import './game.css';
 
 export default {
   id: 'nochevieja',

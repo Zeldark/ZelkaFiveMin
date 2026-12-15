@@ -42,10 +42,9 @@ test('lobby: crear sala, unirse, sincronizar y reconectar', async () => {
     assert.ok((await host2.call('host:start')).ok);
     await wait();
     assert.equal(ana.last['room:state'].phase, 'playing');
-    await ana.call('game:action', { type: 'tap' });
     await wait();
-    assert.equal(host2.last['game:view'].taps[joinA.playerId], 1);
-    assert.equal(ana.last['game:view'].mine, 1);
+    assert.ok(host2.last['game:view'].enemy, 'el host ve el enemigo');
+    assert.ok(ana.last['game:view'].hand.length > 0, 'el jugador ve su mano');
 
     // un jugador no puede hacer de host
     assert.equal((await ana.call('host:lobby')).ok, false);
