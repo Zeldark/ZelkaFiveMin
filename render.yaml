@@ -1,0 +1,12 @@
+# Despliegue en Render (plan gratuito): New > Blueprint > elige este repo.
+services:
+  - type: web
+    name: zelka-hub
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
