@@ -4,11 +4,18 @@ Hub de juegos de fiesta: una **pantalla grande** (TV o portátil) hace de host y
 
 Primer juego: **Nochevieja en la Mazmorra**, un juego de cartas cooperativo y contrarreloj (original): el grupo tiene que derrotar a los monstruos de la resaca lanzando cartas desde el móvil antes de que se acabe el tiempo.
 
-## Cómo jugar en la fiesta
+## Cómo jugar en la fiesta (Windows + wifi de casa)
 
-1. Abre `https://TU-DESPLIEGUE/host` en la TV o el portátil.
-2. Cada jugador escanea el QR (o entra en la web y escribe el código de 4 letras), pone su nombre y elige avatar.
-3. Con 2 a 8 jugadores dentro, pulsa **¡Empezar partida!** en la pantalla grande.
+El portátil hace de servidor y de pantalla grande (conéctalo a la tele por HDMI). Los móviles se conectan por la wifi de casa; no hace falta internet durante la partida.
+
+1. Necesitas [Node.js](https://nodejs.org) instalado (versión LTS).
+2. Descarga el juego: en GitHub, botón verde **Code → Download ZIP**, y descomprímelo (por ejemplo en el Escritorio).
+3. Haz doble clic en **`Jugar.bat`**. La primera vez instala lo necesario (hace falta internet solo esa vez, 1-2 min).
+4. Se abre el navegador con el QR. Si Windows pregunta por el Firewall, marca **Redes privadas** y pulsa **Permitir**.
+5. Cada jugador, conectado a la **misma wifi**, escanea el QR con el móvil, pone su nombre y elige avatar.
+6. Con 2 a 8 jugadores dentro, elige la dificultad y pulsa **¡Empezar partida!**.
+
+Si los móviles no cargan la página: comprueba que están en la misma wifi (no en datos móviles ni en la red de invitados) y, si el portátil tiene varias redes, elige otra en el desplegable que sale bajo el código de sala.
 
 ### Reglas
 
@@ -29,7 +36,9 @@ Primer juego: **Nochevieja en la Mazmorra**, un juego de cartas cooperativo y co
 3. **Cartas de acción**: **Brindis 🥂** (todo el grupo roba 2), **Uvas 🍇** (para el reloj 5 s), **Confeti 🎊** (anula un evento).
 4. Tras jugar, robas automáticamente hasta llenar la mano. Si una carta no te sirve, tírala con 🗑️ para robar otra (gastas mazo).
 5. Antes de empezar se elige la **dificultad** en la pantalla grande (Fácil, Normal o Difícil cambia la duración de los relojes).
-6. **Perdéis** si el reloj llega a 0 o el grupo se queda sin cartas. Cada planta empieza con mazos nuevos y más enemigos.
+6. **Perdéis** si el reloj llega a 0 o el grupo se queda sin cartas. Cada planta empieza con mazos nuevos y más enemigos. Cuando se acaba tu mazo, tus cartas usadas se barajan y vuelven.
+
+El juego se adapta al grupo: con más jugadores hay más enemigos (y algo más duros) y un poco menos de reloj, porque todos juegan a la vez.
 
 Consejos para la fiesta:
 
@@ -37,18 +46,6 @@ Consejos para la fiesta:
 - Mientras se juega, los móviles intentan mantener la pantalla encendida.
 
 Si un móvil se bloquea o se recarga la página, vuelve a entrar solo en la misma sala (la sesión se guarda en el navegador). Si se recarga la pantalla host, recupera también su sala.
-
-## Jugar en casa sin depender de internet (Windows)
-
-Para la fiesta puedes usar el portátil como servidor y conectar los móviles por la wifi de casa:
-
-1. Necesitas [Node.js](https://nodejs.org) instalado (versión LTS).
-2. Descarga el juego: en GitHub, botón verde **Code → Download ZIP**, y descomprímelo (por ejemplo en el Escritorio).
-3. Haz doble clic en **`Jugar.bat`**. La primera vez instala lo necesario (hace falta internet solo esa vez, 1-2 min).
-4. Se abre el navegador con el QR. Si Windows pregunta por el Firewall, marca **Redes privadas** y pulsa **Permitir**.
-5. Los móviles, conectados a la **misma wifi**, escanean el QR. Conecta el portátil a la tele por HDMI.
-
-Si los móviles no cargan la página: comprueba que están en la misma wifi (no en datos móviles ni en la red de invitados) y, si el portátil tiene varias redes, elige otra en el desplegable que sale bajo el código de sala.
 
 ## Desarrollo local
 
@@ -59,7 +56,7 @@ npm install
 npm run dev        # servidor en :3000 + Vite en :5173
 ```
 
-Abre `http://localhost:5173/host`. El QR usa automáticamente la IP de tu red local, así que los móviles conectados a la misma wifi pueden unirse directamente.
+Abre `http://localhost:5173/host`. El QR usa automáticamente la IP de tu red local.
 
 Modo producción en local:
 
@@ -70,25 +67,19 @@ npm start          # todo en http://localhost:3000
 
 Tests: `npm test`.
 
+Simular una fiesta con 7 móviles bot contra el servidor (con `npm start` en otra ventana):
+
+```bash
+node scripts/simular-fiesta.js http://localhost:3000 7 120
+```
+
 ### Variables de entorno
 
 | Variable | Para qué |
 | --- | --- |
 | `PORT` | Puerto del servidor (por defecto 3000). |
-| `PUBLIC_URL` | URL pública que se pone en el QR (por defecto, la de la propia web). |
+| `PUBLIC_URL` | Fuerza la dirección que sale en el QR (normalmente no hace falta). |
 | `NV_TIME_SCALE` | Solo para pruebas: multiplica los relojes (p. ej. `0.2` = partidas cortas). |
-
-## Despliegue gratuito (Render)
-
-El repo incluye `render.yaml`:
-
-1. Entra en [render.com](https://render.com) con tu cuenta de GitHub.
-2. **New → Blueprint** y elige este repositorio. Render crea un servicio web gratuito con WebSockets.
-3. Cuando termine, abre `https://<tu-servicio>.onrender.com/host`.
-
-Aviso: en el plan gratuito el servicio se duerme tras 15 minutos sin uso y tarda ~1 minuto en despertar. Abre la pantalla host un par de minutos antes de jugar. Toda la partida vive en memoria del servidor: si se reinicia, las salas se pierden.
-
-Cualquier hosting de Node con WebSockets vale igual (Fly.io, Railway…): `npm ci --include=dev && npm run build` y luego `npm start`.
 
 ## Arquitectura (hub + plugins)
 

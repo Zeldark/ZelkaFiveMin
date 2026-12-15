@@ -86,7 +86,7 @@ test('caben hasta 8 jugadores y "jugar otra vez" mantiene la dificultad', async 
     assert.ok((await host.call('host:start')).ok);
     assert.deepEqual(room.lastOptions, { difficulty: 'facil' });
     room.game.onAction('host', { type: 'begin' });
-    assert.equal(room.game.timeLeftMs, 3 * 60_000 * 1.5);
+    assert.equal(room.game.timeLeftMs, Math.round(3 * 60_000 * 1.5 * 0.66));
   } finally {
     await hub.close();
   }
