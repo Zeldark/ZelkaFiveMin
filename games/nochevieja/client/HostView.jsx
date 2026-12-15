@@ -5,6 +5,7 @@ import { AbilityIcon, CardFace, DeckIcon, EventCountdown, Requirement, Timer } f
 import { Confetti, useFloaters } from './fx.jsx';
 import { Sprite, artUrl } from '../../../hub/client/Sprite.jsx';
 import { Avatar } from '../../../hub/client/Avatar.jsx';
+import { useMusic } from '../../../hub/client/music.js';
 
 const hostAction = (a) => emitAck('game:action', a);
 
@@ -88,8 +89,28 @@ export function HostView({ hub, room, view }) {
     if (view?.status === 'playing' && secs <= 10 && secs > 0 && !(view.frozenMs > 0)) sfx('tick');
   }, [secs, view?.status]);
 
+  const [menu, setMenu] = useState(false);
+  const status = view?.status;
+  const track = !view || view.paused || status === 'won' || status === 'lost' ? null : status === 'playing' ? (view.enemy?.type === 'boss' ? 'boss' : 'battle') : 'lobby';
+  useMusic(track, status === 'playing' && view.timeLeftMs <= 30_000);
+
+  const openMenu = () => {
+    setMenu(true);
+    if (status === 'playing' && !view.paused) hostAction({ type: 'pause' });
+  };
+  const closeMenu = () => {
+    setMenu(false);
+    if (view?.paused) hostAction({ type: 'resume' });
+  };
+  const menuUi = (
+    <>
+      <button className="menu-btn" onClick={openMenu} title="Menú (pausa)">⏸ Menú</button>
+      {(menu || view?.paused) && <PauseMenu onClose={closeMenu} />}
+    </>
+  );
+
   if (!view) return <div className="screen center muted">Preparando la mazmorra…</div>;
-  if (view.status === 'heroes') return <HeroSelect room={room} view={view} />;
+  if (view.status === 'heroes') return <>{menuUi}<HeroSelect room={room} view={view} /></>;
 
   const avatarOf = (id) => room.players.find((p) => p.id === id)?.avatar ?? '❔';
   const heroOf = (id) => view.heroes.find((h) => h.id === id);
@@ -98,6 +119,7 @@ export function HostView({ hub, room, view }) {
   return (
     <div style={{ '--bg-art': artUrl(view.stage?.bg) }} className={`nv-host with-bg ${flash ? `flash-${flash}` : ''} ${secs <= 10 && view.status === 'playing' ? 'hurry' : ''}`}>
       {floaters}
+      {menuUi}
       <Confetti burst={burst} continuous={view.status === 'won'} />
       <header className="nv-top">
         <div className="nv-progress">
@@ -187,6 +209,35 @@ export function HostView({ hub, room, view }) {
 
       {view.status === 'interlude' && <Interlude view={view} />}
       {(view.status === 'won' || view.status === 'lost') && <EndOverlay view={view} />}
+    </div>
+  );
+}
+
+function PauseMenu({ onClose }) {
+  const [confirm, setConfirm] = useState(null);
+  const go = async (event) => {
+    await emitAck(event);
+  };
+  return (
+    <div className="overlay pause-menu">
+      <div className="overlay-box">
+        <p className="big-emoji">⏸</p>
+        <h1 className="title">Pausa</h1>
+        <p className="muted">El reloj está parado. Los móviles no pueden jugar hasta seguir.</p>
+        {confirm ? (
+          <>
+            <p className="tagline">{confirm === 'host:start' ? '¿Empezar la partida de cero?' : '¿Salir al lobby? Se pierde la partida.'}</p>
+            <button className="btn big" onClick={() => go(confirm)}>Sí</button>
+            <button className="btn big secondary" onClick={() => setConfirm(null)}>No</button>
+          </>
+        ) : (
+          <>
+            <button className="btn big" onClick={onClose}>▶ Seguir jugando</button>
+            <button className="btn big secondary" onClick={() => setConfirm('host:start')}>🔄 Reiniciar partida</button>
+            <button className="btn big secondary" onClick={() => setConfirm('host:lobby')}>🏠 Volver al lobby</button>
+          </>
+        )}
+      </div>
     </div>
   );
 }

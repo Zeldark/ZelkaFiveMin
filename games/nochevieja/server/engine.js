@@ -243,6 +243,16 @@ export class NocheviejaGame {
   onAction(by, action) {
     if (by === 'host') {
       if (action.type === 'begin' && this.status === 'heroes') return this.#begin();
+      if (action.type === 'pause' && this.status === 'playing') {
+        this.paused = true;
+        this.api.emit('paused', {});
+        return { ok: true };
+      }
+      if (action.type === 'resume' && this.paused) {
+        this.paused = false;
+        this.api.emit('resumed', {});
+        return { ok: true };
+      }
       if (action.type === 'continue' && this.status === 'interlude') {
         this.#startStage(this.stageIndex + 1);
         return { ok: true };
@@ -256,6 +266,7 @@ export class NocheviejaGame {
       return this.#pickHero(player, action.heroId);
     }
     if (this.status !== 'playing') return { ok: false, error: 'Espera a la pantalla grande' };
+    if (this.paused) return { ok: false, error: 'Partida en pausa' };
     switch (action.type) {
       case 'play':
         return this.#play(player, action.cardId);
@@ -475,6 +486,13 @@ export class NocheviejaGame {
     const dt = now - this.lastTick;
     this.lastTick = now;
     if (this.status !== 'playing') return false;
+    if (this.paused) {
+      // El reloj se detiene: corremos todas las marcas de tiempo absolutas.
+      if (this.current?.endsAt) this.current.endsAt += dt;
+      if (this.frozenUntil) this.frozenUntil += dt;
+      for (const p of this.players.values()) if (p.cooldownUntil) p.cooldownUntil += dt;
+      return false;
+    }
     const frozenPart = Math.max(0, Math.min(now, this.frozenUntil) - (now - dt));
     const before = this.timeLeftMs;
     this.timeLeftMs = Math.max(0, this.timeLeftMs - (dt - frozenPart));
@@ -505,6 +523,7 @@ export class NocheviejaGame {
     const now = this.api.now();
     return {
       status: this.status,
+      paused: Boolean(this.paused),
       reason: this.reason ?? null,
       stage: stage ? { index: this.stageIndex, name: stage.name, bg: stage.bg, total: this.config.stages.length } : null,
       timeLeftMs: this.timeLeftMs,
