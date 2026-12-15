@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { emitAck, storage, useHub } from './useHub.js';
 import { QRCode } from './QRCode.jsx';
 import { PlayerChip } from './PlayerChip.jsx';
+import { useWakeLock } from './device.js';
+import { MuteButton } from './MuteButton.jsx';
 
 function useJoinBase() {
   const [base, setBase] = useState(location.origin);
@@ -34,6 +36,7 @@ export function HostScreen({ games, defaultGameId }) {
   const hub = useHub(resume);
   const base = useJoinBase();
   const { room, view, connected } = hub;
+  useWakeLock(Boolean(room));
 
   const newRoom = async () => {
     await emitAck('host:close');
@@ -46,7 +49,13 @@ export function HostScreen({ games, defaultGameId }) {
 
   const game = games[room.gameId];
   if (room.phase === 'playing' && game) {
-    return <game.HostView hub={hub} room={room} view={view} />;
+    return (
+      <>
+        {!connected && <div className="banner">Reconectando…</div>}
+        <MuteButton />
+        <game.HostView hub={hub} room={room} view={view} />
+      </>
+    );
   }
 
   const joinUrl = `${base}/j/${room.code}`;
@@ -59,6 +68,7 @@ export function HostScreen({ games, defaultGameId }) {
   return (
     <div className="screen host-lobby">
       {!connected && <div className="banner">Reconectando…</div>}
+      <MuteButton />
       <header>
         <h1 className="title">{game?.title ?? room.gameName}</h1>
         {game?.tagline && <p className="tagline">{game.tagline}</p>}

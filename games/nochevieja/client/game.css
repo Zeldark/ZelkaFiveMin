@@ -133,3 +133,52 @@
 .btn.ability { padding: 12px 16px; background: linear-gradient(135deg, var(--cyan), #6b8bff); color: #041026; }
 .nv-phone-bottom { align-items: center; gap: 8px; }
 .kind-action { box-shadow: 0 0 14px var(--c); }
+
+/* ---------- Fase 4: pulido ---------- */
+.confetti-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 45; }
+.floaters { position: fixed; inset: 0; pointer-events: none; z-index: 46; display: grid; place-items: start center; padding-top: 14vh; }
+.floater { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: floatUp 1.4s ease-out forwards; text-shadow: 0 4px 20px #000a; }
+.floater-emoji { font-size: clamp(3rem, 9vw, 7rem); line-height: 1; }
+.floater-text { font-size: clamp(1.2rem, 3vw, 2.4rem); font-weight: 900; background: #0008; padding: 6px 16px; border-radius: 99px; }
+.floater.good .floater-text { color: var(--green); }
+.floater.bad .floater-text { color: var(--red); }
+.floater.big .floater-emoji { font-size: clamp(5rem, 14vw, 11rem); }
+.floater.big { animation-duration: 2.2s; }
+@keyframes floatUp {
+  0% { transform: translateY(40px) scale(0.5); opacity: 0; }
+  15% { transform: translateY(0) scale(1.1); opacity: 1; }
+  70% { transform: translateY(-30px) scale(1); opacity: 1; }
+  100% { transform: translateY(-120px) scale(0.9); opacity: 0; }
+}
+
+.nv-host.flash-bad, .nv-player.flash-bad { animation: flashBad 0.6s; }
+.nv-host.flash-boss { animation: flashBoss 0.7s; }
+.nv-player.flash-good { animation: flashGood 0.5s; }
+@keyframes flashBad { 0%, 100% { box-shadow: inset 0 0 0 0 transparent; } 30% { box-shadow: inset 0 0 120px 20px #ff4d5e99; transform: translateX(-6px); } 60% { transform: translateX(6px); } }
+@keyframes flashBoss { 30% { box-shadow: inset 0 0 160px 30px #ffcc4d88; } }
+@keyframes flashGood { 30% { box-shadow: inset 0 0 80px 10px #5cf28a77; } }
+
+.nv-host.hurry .nv-top .timer { animation: hurry 0.5s infinite alternate; }
+@keyframes hurry { to { transform: scale(1.08); } }
+
+/* el enemigo se tambalea cada vez que recibe una carta */
+.enemy-emoji { animation: hit 0.35s; }
+@keyframes hit { 30% { transform: scale(0.9) rotate(-6deg); filter: brightness(1.8) drop-shadow(0 0 20px #fff); } 60% { transform: scale(1.05) rotate(4deg); } }
+.enemy-card.type-boss .enemy-emoji { animation: hit 0.35s, breathe 2.4s 0.35s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.06); } }
+
+/* móvil: cartas que entran y salen */
+.hand-card { animation: dealIn 0.3s cubic-bezier(.2,1.3,.4,1); }
+@keyframes dealIn { from { transform: translateY(60px) scale(0.7); opacity: 0; } }
+.hand-card.pending { opacity: 1; transform: translateY(-120px) scale(0.7); transition: transform 0.25s ease-in, opacity 0.25s; }
+.hand-card.pending .card-face { box-shadow: 0 0 30px var(--c); }
+
+.overlay.won .overlay-box { animation: pop 0.6s cubic-bezier(.2,1.5,.4,1); }
+.overlay.lost .overlay-box { animation: sink 0.8s ease-out; }
+@keyframes pop { from { transform: scale(0.5); opacity: 0; } }
+@keyframes sink { from { transform: translateY(-60px); opacity: 0; } }
+.overlay.lost .big-emoji { animation: hit 0.6s 0.4s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

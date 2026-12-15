@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { emitAck, storage, useHub } from './useHub.js';
 import { AVATARS, randomAvatar } from './avatars.js';
 import { PlayerChip } from './PlayerChip.jsx';
+import { useWakeLock } from './device.js';
 
 export function PlayerScreen({ games, initialCode }) {
   const [code, setCode] = useState((initialCode ?? '').toUpperCase());
@@ -19,6 +20,7 @@ export function PlayerScreen({ games, initialCode }) {
   }, [code]);
   const hub = useHub(resume);
   const { room, view, connected, closed } = hub;
+  useWakeLock(Boolean(me && room));
 
   const onJoined = (res) => {
     const session = { playerId: res.playerId, token: res.token };
