@@ -1,0 +1,3 @@
+Aquí van las imágenes del juego, en las carpetas y con los nombres del prompt
+(logo/, heroes/, monstruos/, obstaculos/, eventos/, jefes/, acciones/, simbolos/, fondos/, pantallas/).
+Si falta alguna, el juego usa el emoji de siempre.

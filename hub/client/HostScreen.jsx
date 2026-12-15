@@ -5,6 +5,7 @@ import { QRCode } from './QRCode.jsx';
 import { PlayerChip } from './PlayerChip.jsx';
 import { useWakeLock } from './device.js';
 import { MuteButton } from './MuteButton.jsx';
+import { Sprite, artUrl } from './Sprite.jsx';
 
 function useJoinBase() {
   const [base, setBase] = useState(location.origin);
@@ -73,11 +74,13 @@ export function HostScreen({ games, defaultGameId }) {
   };
 
   return (
-    <div className="screen host-lobby">
+    <div className="screen host-lobby with-bg" style={{ '--bg-art': artUrl(game?.lobbyBg) }}>
       {!connected && <div className="banner">Reconectando…</div>}
       <MuteButton />
       <header>
-        <h1 className="title">{game?.title ?? room.gameName}</h1>
+        <h1 className="title">
+          <Sprite className="logo-img" art={game?.logo} fallback={game?.title ?? room.gameName} alt={game?.title} />
+        </h1>
         {game?.tagline && <p className="tagline">{game.tagline}</p>}
       </header>
       <main className="lobby-grid">

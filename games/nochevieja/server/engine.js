@@ -381,7 +381,7 @@ export class NocheviejaGame {
     this.defeatedInStage++;
     this.lastDefeated = { name: enemy.name, emoji: enemy.emoji, by: finisher?.id, at: this.api.now() };
     this.#log(`${finisher?.avatar ?? ''} ${finisher?.name ?? 'El grupo'} derrota a ${enemy.emoji} ${enemy.name}`, enemy.type === 'boss' ? 'boss-defeat' : 'defeat');
-    this.api.emit(enemy.type === 'boss' ? 'boss-defeated' : 'defeated', { enemy: { name: enemy.name, emoji: enemy.emoji }, by: finisher?.id });
+    this.api.emit(enemy.type === 'boss' ? 'boss-defeated' : 'defeated', { enemy: { name: enemy.name, emoji: enemy.emoji, art: enemy.art }, by: finisher?.id });
     if (enemy.type === 'boss') return this.#stageClear();
     this.#reveal();
   }
@@ -468,7 +468,7 @@ export class NocheviejaGame {
   #enemyView() {
     if (!this.current) return null;
     const { enemy, have, table, endsAt } = this.current;
-    const base = { id: enemy.id, type: enemy.type, name: enemy.name, emoji: enemy.emoji };
+    const base = { id: enemy.id, type: enemy.type, name: enemy.name, emoji: enemy.emoji, art: enemy.art };
     if (enemy.type === 'event') return { ...base, text: enemy.text, msLeft: Math.max(0, endsAt - this.api.now()), totalMs: this.config.eventCountdownMs };
     return { ...base, needs: enemy.needs, have, table };
   }
@@ -479,7 +479,7 @@ export class NocheviejaGame {
     return {
       status: this.status,
       reason: this.reason ?? null,
-      stage: stage ? { index: this.stageIndex, name: stage.name, total: this.config.stages.length } : null,
+      stage: stage ? { index: this.stageIndex, name: stage.name, bg: stage.bg, total: this.config.stages.length } : null,
       timeLeftMs: this.timeLeftMs,
       totalTimeMs: this.stageTimeMs ?? 0,
       frozenMs: Math.max(0, (this.frozenUntil ?? 0) - now),
@@ -488,7 +488,7 @@ export class NocheviejaGame {
       totalEnemies: this.totalEnemies ?? 0,
       defeatedInStage: this.defeatedInStage ?? 0,
       stats: this.stats,
-      heroes: Object.values(HEROES).map(({ id, name, emoji, description, ability }) => ({ id, name, emoji, description, ability })),
+      heroes: Object.values(HEROES).map(({ id, name, emoji, art, description, ability }) => ({ id, name, emoji, art, description, ability })),
       picks: Object.fromEntries([...this.players.values()].map((p) => [p.id, p.heroId])),
     };
   }
@@ -511,7 +511,7 @@ export class NocheviejaGame {
     const hero = p.heroId ? HEROES[p.heroId] : null;
     return {
       ...this.#common(),
-      hero: hero && { id: hero.id, name: hero.name, emoji: hero.emoji, ability: hero.ability },
+      hero: hero && { id: hero.id, name: hero.name, emoji: hero.emoji, art: hero.art, ability: hero.ability },
       abilityCooldownMs: Math.max(0, p.cooldownUntil - this.api.now()),
       hand: p.hand.map((c) => ({ ...c, ...(c.kind === 'action' ? ACTIONS[c.action] : {}), useful: this.contribution(c).length > 0 })),
       deckCount: p.deck.length,

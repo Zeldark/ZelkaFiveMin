@@ -1,6 +1,7 @@
 import { HostScreen } from '../../hub/client/HostScreen.jsx';
 import { PlayerScreen } from '../../hub/client/PlayerScreen.jsx';
 import { clientGames, defaultGameId } from '../../games/registry.client.js';
+import { Sprite, artUrl } from '../../hub/client/Sprite.jsx';
 
 // Rutas: /host = pantalla grande · /j/ABCD = móvil uniéndose a la sala ABCD · /join = móvil sin código
 export function App() {
@@ -15,9 +16,11 @@ export function App() {
 function Home() {
   const game = clientGames[defaultGameId];
   return (
-    <div className="screen center home">
+    <div className="screen center home with-bg" style={{ '--bg-art': artUrl(game.lobbyBg) }}>
       <p className="big-emoji">🎆</p>
-      <h1 className="title">{game.title}</h1>
+      <h1 className="title">
+        <Sprite className="logo-img" art={game.logo} fallback={game.title} alt={game.title} />
+      </h1>
       <p className="tagline">{game.tagline}</p>
       <a className="btn big" href="/host">📺 Soy la pantalla grande</a>
       <a className="btn big secondary" href="/join">📱 Unirme con un código</a>

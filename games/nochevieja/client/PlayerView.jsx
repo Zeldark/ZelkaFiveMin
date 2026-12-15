@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useEffectListener } from '../../../hub/client/useHub.js';
 import { vibrate } from '../../../hub/client/device.js';
+import { Sprite } from '../../../hub/client/Sprite.jsx';
 import { CardFace, EventCountdown, Requirement, Timer } from './components.jsx';
 
 export function PlayerView({ hub, view, me }) {
@@ -59,7 +60,7 @@ export function PlayerView({ hub, view, me }) {
         <h2>Elige tu héroe</h2>
         {view.heroes.map((h) => (
           <button key={h.id} className={`hero-option ${mine === h.id ? 'selected' : ''}`} onClick={() => send({ type: 'pickHero', heroId: h.id }, h.id)}>
-            <span className="hero-emoji small">{h.emoji}</span>
+            <Sprite className="hero-emoji small" art={h.art} fallback={h.emoji} />
             <span>
               <strong>{h.name}</strong>
               <span className="block muted small">{h.description}</span>
@@ -86,7 +87,7 @@ export function PlayerView({ hub, view, me }) {
         <Timer ms={view.timeLeftMs} total={view.totalTimeMs} frozenMs={view.frozenMs} />
         {enemy && (
           <div className="mini-enemy">
-            <span className="enemy-emoji small">{enemy.emoji}</span>
+            <Sprite className="enemy-emoji small" art={enemy.art} fallback={enemy.emoji} />
             <div className="grow">
               <div className="enemy-name small">{enemy.name}</div>
               {enemy.type === 'event' ? (
