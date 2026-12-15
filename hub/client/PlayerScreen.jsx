@@ -70,11 +70,7 @@ export function PlayerScreen({ games, initialCode }) {
     <div className="screen player-lobby">
       {banner}
       <p className="muted">Sala {room.code}</p>
-      {myPlayer && (
-        <p className="big-emoji">
-          <Avatar emoji={myPlayer.avatar} />
-        </p>
-      )}
+      {myPlayer && <LobbyAvatar player={myPlayer} />}
       <h2>¡Hola, {myPlayer?.name}!</h2>
       <p className="muted">Mira la pantalla grande. La partida empieza cuando el host lo diga.</p>
       <ul className="player-list compact">
@@ -121,17 +117,44 @@ function JoinForm({ initialCode, onJoined }) {
         Tu nombre
         <input value={name} onChange={(e) => setName(e.target.value.slice(0, 16))} placeholder="Ej. Lucía" maxLength={16} required autoFocus />
       </label>
-      <div className="avatar-picker" role="radiogroup" aria-label="Avatar">
-        {AVATARS.map((a) => (
-          <button type="button" key={a} className={a === avatar ? 'selected' : ''} onClick={() => setAvatar(a)} aria-checked={a === avatar} role="radio">
-            <Avatar emoji={a} />
-          </button>
-        ))}
-      </div>
+      <AvatarPicker value={avatar} onChange={setAvatar} />
       {error && <p className="error">{error}</p>}
       <button className="btn big" disabled={busy || !name.trim() || code.length !== 4}>
         {busy ? 'Entrando…' : 'Entrar'}
       </button>
     </form>
+  );
+}
+
+function AvatarPicker({ value, onChange }) {
+  return (
+    <div className="avatar-picker" role="radiogroup" aria-label="Avatar">
+      {AVATARS.map((a) => (
+        <button type="button" key={a} className={a === value ? 'selected' : ''} onClick={() => onChange(a)} aria-checked={a === value} role="radio">
+          <Avatar emoji={a} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** En la sala de espera: tocar tu avatar permite cambiarlo. */
+function LobbyAvatar({ player }) {
+  const [open, setOpen] = useState(false);
+  const change = async (avatar) => {
+    setOpen(false);
+    await emitAck('player:update', { avatar });
+    storage.set('profile', { ...(storage.get('profile') ?? {}), avatar });
+  };
+  return (
+    <>
+      <button className="lobby-avatar" onClick={() => setOpen(!open)} aria-label="Cambiar avatar">
+        <span className="big-emoji">
+          <Avatar emoji={player.avatar} />
+        </span>
+        <span className="tiny">{open ? 'Elige uno nuevo' : 'Toca para cambiar de avatar'}</span>
+      </button>
+      {open && <AvatarPicker value={player.avatar} onChange={change} />}
+    </>
   );
 }
