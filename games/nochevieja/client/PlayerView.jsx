@@ -132,6 +132,15 @@ export function PlayerView({ hub, view, me }) {
       </footer>
 
       {toast && <div className="toast">{toast}</div>}
+      {view.paused && view.status === 'playing' && (
+        <div className="overlay">
+          <div className="overlay-box">
+            <p className="big-emoji">⏸</p>
+            <h2>Partida en pausa</h2>
+            <p className="muted">Mirad la pantalla grande.</p>
+          </div>
+        </div>
+      )}
       {view.status === 'interlude' && (
         <div className="overlay won">
           <div className="overlay-box">

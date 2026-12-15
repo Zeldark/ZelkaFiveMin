@@ -2,7 +2,7 @@
 let ctx;
 let muted = localStorage.getItem('zelka:muted') === '1';
 
-function audio() {
+export function audio() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;

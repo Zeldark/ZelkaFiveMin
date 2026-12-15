@@ -189,3 +189,20 @@ test('héroes nuevos: Estribillo, Lista VIP y Doble o nada', () => {
   assert.deepEqual(g2.missing(), { arrow: 1 }, 'una carta de magia cubrió 2 de magia');
   api.t += 1;
 });
+
+test('pausa: el reloj se para y no se puede jugar', () => {
+  const { g, api } = newGame();
+  g.tick(api.t);
+  const before = g.timeLeftMs;
+  assert.ok(g.onAction('host', { type: 'pause' }).ok);
+  assert.equal(g.getHostView().paused, true);
+  api.t += 60_000;
+  g.tick(api.t);
+  assert.equal(g.timeLeftMs, before);
+  const card = g.getPlayerView('a').hand[0];
+  assert.equal(g.onAction('a', { type: 'play', cardId: card.id }).ok, false);
+  assert.ok(g.onAction('host', { type: 'resume' }).ok);
+  api.t += 1000;
+  g.tick(api.t);
+  assert.equal(g.timeLeftMs, before - 1000);
+});
