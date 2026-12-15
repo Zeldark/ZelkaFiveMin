@@ -29,6 +29,9 @@ Si los móviles no cargan la página: comprueba que están en la misma wifi (no 
    | 🧥 La Guardarropa | 🛡️ ⚔️ | Pase VIP: cubre un símbolo que falte |
    | 🎆 El Pirotécnico | ⚔️ 🏹 | Traca: elimina un monstruo normal |
    | 🔮 La Vidente de las Uvas | equilibrada | Premonición: anula un evento o manda al fondo un enemigo |
+   | 🎤 La Reina del Karaoke | ⚔️ ✨ | Estribillo: los demás roban 2 cartas |
+   | 🕶️ El Portero de la Disco | 🛡️ 🏹 | Lista VIP: el próximo evento se anula solo |
+   | 🎲 La Tahúr del Cotillón | equilibrada, muchos comodines | Doble o nada: tu próxima carta cuenta doble |
 2. **La mazmorra**: la pantalla grande muestra una carta cada vez. Todos juegan **a la vez, en tiempo real**, tocando cartas del móvil:
    - **Monstruos** y **obstáculos** piden una combinación de símbolos (⚔️ espada, 🛡️ escudo, 🏹 flecha, ✨ magia). Al completarla, caen. 🌟 es comodín.
    - **Eventos** ⚡ se aplican solos a los 5 segundos (perder tiempo, tirar cartas, apagón, cambio de manos…) salvo que alguien juegue **Confeti 🎊**.

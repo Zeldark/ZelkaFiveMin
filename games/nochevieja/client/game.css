@@ -210,3 +210,8 @@
 .floater.stage-banner .floater-emoji.sprite ~ .floater-text { display: none; }
 .floater-emoji.sprite { width: clamp(6rem, 14vw, 11rem); height: auto; }
 .end-art.sprite { border-radius: 16px; }
+/* 8 héroes: 4 por fila en la tele */
+.hero-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1400px; gap: 12px; }
+.hero-card { padding: 12px; }
+.hero-card .hero-emoji .sprite { width: 6.5rem; height: 6.5rem; }
+@media (max-width: 900px) { .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

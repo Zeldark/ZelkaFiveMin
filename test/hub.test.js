@@ -44,7 +44,7 @@ test('lobby: crear sala, unirse, sincronizar y reconectar', async () => {
     assert.equal(ana.last['room:state'].phase, 'playing');
     await wait();
     assert.equal(host2.last['game:view'].status, 'heroes', 'empieza eligiendo héroe');
-    assert.ok(ana.last['game:view'].heroes.length === 5, 'el jugador ve los 5 héroes');
+    assert.ok(ana.last['game:view'].heroes.length === 8, 'el jugador ve los 8 héroes');
 
     // un jugador no puede hacer de host
     assert.equal((await ana.call('host:lobby')).ok, false);

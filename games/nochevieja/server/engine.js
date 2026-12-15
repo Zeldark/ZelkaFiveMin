@@ -185,6 +185,14 @@ export class NocheviejaGame {
       }
       this.pendingExtra = 0;
     }
+    // Lista VIP del Portero: el evento ni entra
+    if (enemy.type === 'event' && this.ward > 0) {
+      this.ward--;
+      this.stats.eventsCancelled++;
+      this.#log(`📋 «${enemy.name}» no estaba en la lista: ¡fuera!`, 'cancel');
+      this.api.emit('event-cancelled', { by: this.wardBy, enemy: { name: enemy.name } });
+      return this.#reveal();
+    }
     this.current = { enemy, have: Object.fromEntries(SYMBOL_KEYS.map((s) => [s, 0])), table: [] };
     if (enemy.type === 'event') {
       this.current.endsAt = this.api.now() + this.config.eventCountdownMs;
@@ -284,6 +292,11 @@ export class NocheviejaGame {
       this.#playAction(player, card);
     } else {
       for (const s of adds) this.current.have[s]++;
+      if (player.doubleNext) {
+        // Doble o nada: cada símbolo aportado cuenta otra vez si aún hace falta
+        player.doubleNext = false;
+        for (const s of adds) if (this.missing()[s] > 0) this.current.have[s]++;
+      }
       this.current.table.push({ card, by: player.id });
       this.api.emit('played', { by: player.id, card, adds });
     }
@@ -351,6 +364,20 @@ export class NocheviejaGame {
       case 'petardo':
         if (enemy?.type !== 'monster') return { ok: false, error: 'Solo funciona contra monstruos normales' };
         text = `revienta a ${enemy.name}`;
+        break;
+      case 'coro':
+        for (const p of this.players.values()) if (p !== player) this.#draw(p, 2);
+        text = 'canta el estribillo: los demás roban 2';
+        break;
+      case 'portero':
+        this.ward = (this.ward ?? 0) + 1;
+        this.wardBy = player.id;
+        text = 'el próximo evento no pasará de la puerta';
+        break;
+      case 'doble':
+        if (player.doubleNext) return { ok: false, error: 'Ya tienes la apuesta puesta' };
+        player.doubleNext = true;
+        text = 'apuesta doble: su próxima carta cuenta dos veces';
         break;
       case 'desviar':
         if (this.isEvent()) {
@@ -513,6 +540,7 @@ export class NocheviejaGame {
       ...this.#common(),
       hero: hero && { id: hero.id, name: hero.name, emoji: hero.emoji, art: hero.art, ability: hero.ability },
       abilityCooldownMs: Math.max(0, p.cooldownUntil - this.api.now()),
+      doubleNext: Boolean(p.doubleNext),
       hand: p.hand.map((c) => ({ ...c, ...(c.kind === 'action' ? ACTIONS[c.action] : {}), useful: this.contribution(c).length > 0 })),
       deckCount: p.deck.length,
       handSize: this.handSize,

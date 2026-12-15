@@ -164,3 +164,28 @@ test('el mazo se recicla con el descarte y el trabajo crece con el grupo', () =>
   assert.ok(big.totalEnemies > g.totalEnemies * 2, 'más enemigos con 7 jugadores');
   assert.ok(big.timeLeftMs < g.timeLeftMs, 'y menos reloj por planta');
 });
+
+test('héroes nuevos: Estribillo, Lista VIP y Doble o nada', () => {
+  const { g, api } = newGame({ heroes: { a: 'karaoke', b: 'portero' } });
+  const b = g.players.get('b');
+  const before = b.hand.length;
+  assert.ok(g.onAction('a', { type: 'ability' }).ok);
+  assert.equal(b.hand.length, before + 2, 'los demás roban 2');
+
+  assert.ok(g.onAction('b', { type: 'ability' }).ok);
+  g.dungeon.unshift({ id: 'evx', type: 'event', eventId: 'hielo', name: 'Hielo', emoji: '🧊', text: '' });
+  g.current.enemy.needs = { sword: 1 };
+  g.players.get('a').hand.push({ id: 'sx', kind: 'symbol', symbols: ['sword'] });
+  const cancelled = g.stats.eventsCancelled;
+  g.onAction('a', { type: 'play', cardId: 'sx' });
+  assert.notEqual(g.current.enemy.id, 'evx', 'el evento no llega a salir');
+  assert.equal(g.stats.eventsCancelled, cancelled + 1);
+
+  const { g: g2 } = newGame({ heroes: { a: 'tahur', b: 'dj' } });
+  g2.current.enemy.needs = { magic: 2, arrow: 1 };
+  g2.players.get('a').hand.push({ id: 'm1', kind: 'symbol', symbols: ['magic'] });
+  assert.ok(g2.onAction('a', { type: 'ability' }).ok);
+  g2.onAction('a', { type: 'play', cardId: 'm1' });
+  assert.deepEqual(g2.missing(), { arrow: 1 }, 'una carta de magia cubrió 2 de magia');
+  api.t += 1;
+});
