@@ -103,5 +103,11 @@ export const STAGES = [
   { name: 'Planta 3 · La Azotea de las Campanadas', monsters: 5, obstacles: 2, events: 3, timeMs: 3.5 * 60_000 },
 ];
 
-export const HAND_SIZE = { 1: 6, 2: 6, 3: 5, 4: 5, 5: 4, 6: 4, 7: 4, 8: 4 };
+export const HAND_SIZE = { 1: 8, 2: 8, 3: 7, 4: 6, 5: 5, 6: 5, 7: 5, 8: 5 };
+
+/**
+ * Ajuste del reloj según el número de jugadores (calibrado con simulaciones a ~3 s por jugada):
+ * con pocos jugadores cuesta más tener el símbolo justo; con muchos, el grupo va más rápido.
+ */
+export const PLAYER_TIME = { 1: 1.3, 2: 1.3, 3: 0.85, 4: 0.85, 5: 0.78, 6: 0.72, 7: 0.7, 8: 0.66 };
 export const EVENT_COUNTDOWN_MS = 5_000;

@@ -1,9 +1,14 @@
 // Motor autoritativo de "Nochevieja en la Mazmorra".
 import { SYMBOL_KEYS } from '../shared/symbols.js';
-import { ACTIONS, BOSSES, EVENT_COUNTDOWN_MS, EVENTS, HAND_SIZE, HEROES, MONSTERS, OBSTACLES, STAGES } from './content.js';
+import { ACTIONS, BOSSES, EVENT_COUNTDOWN_MS, EVENTS, HAND_SIZE, HEROES, MONSTERS, OBSTACLES, PLAYER_TIME, STAGES } from './content.js';
 
 export const DEFAULT_CONFIG = {
   stages: STAGES,
+  // todos juegan a la vez, así que el trabajo de cada planta crece con el grupo
+  monstersPerPlayer: 5,
+  extraSymbolFrom: 4, // a partir de este número de jugadores, cada monstruo pide 1 símbolo más
+  bossExtraPerPlayers: 1, // +1 a cada símbolo del jefe por cada jugador por encima de 2
+  playerTime: PLAYER_TIME,
   eventCountdownMs: EVENT_COUNTDOWN_MS,
   timeMultiplier: 1,
 };
@@ -31,7 +36,7 @@ export class NocheviejaGame {
     this.log = [];
     this.players = new Map();
     this.order = players.map((p) => p.id);
-    for (const p of players) this.players.set(p.id, { id: p.id, name: p.name, avatar: p.avatar, heroId: null, deck: [], hand: [], cooldownUntil: 0 });
+    for (const p of players) this.players.set(p.id, { id: p.id, name: p.name, avatar: p.avatar, heroId: null, deck: [], hand: [], discard: [], cooldownUntil: 0 });
     this.status = 'heroes';
     this.stageIndex = -1;
     this.stats = { defeated: 0, eventsCancelled: 0, cardsPlayed: 0 };
@@ -41,7 +46,7 @@ export class NocheviejaGame {
   }
 
   get handSize() {
-    return HAND_SIZE[this.players.size] ?? 5;
+    return this.config.handSize?.[this.players.size] ?? HAND_SIZE[this.players.size] ?? 5;
   }
 
   #id(prefix) {
@@ -79,7 +84,7 @@ export class NocheviejaGame {
     const n = this.players.size;
     this.stageIndex = index;
     this.status = 'playing';
-    this.timeLeftMs = stage.timeMs * this.config.timeMultiplier;
+    this.timeLeftMs = Math.round(stage.timeMs * this.config.timeMultiplier * (this.config.playerTime?.[n] ?? 1));
     this.stageTimeMs = this.timeLeftMs;
     this.frozenUntil = 0;
     this.pendingExtra = 0;
@@ -89,6 +94,7 @@ export class NocheviejaGame {
     for (const p of this.players.values()) {
       p.deck = this.#buildDeck(HEROES[p.heroId]);
       p.hand = [];
+      p.discard = [];
       p.cooldownUntil = 0;
       this.#refill(p);
     }
@@ -98,8 +104,14 @@ export class NocheviejaGame {
       while (pool.length < count) pool = pool.concat(shuffle(list, this.random));
       return pool.slice(0, count);
     };
-    // con grupos grandes el ritmo no crece en proporción (cada enemigo admite pocas cartas)
-    const monsters = pick(MONSTERS, stage.monsters + Math.min(n, 5)).map((m) => ({ ...m, type: 'monster' }));
+    // todos juegan a la vez: el trabajo de cada planta crece con el número de jugadores
+    const monsters = pick(MONSTERS, stage.monsters + Math.round(this.config.monstersPerPlayer * n)).map((m) => ({ ...m, type: 'monster' }));
+    if (n >= this.config.extraSymbolFrom) {
+      for (const m of monsters) {
+        const s = SYMBOL_KEYS[Math.floor(this.random() * SYMBOL_KEYS.length)];
+        m.needs = { ...m.needs, [s]: (m.needs[s] ?? 0) + 1 };
+      }
+    }
     const obstacles = pick(OBSTACLES, stage.obstacles).map((o) => ({ ...o, type: 'obstacle' }));
     const events = pick(EVENTS, stage.events).map((e) => ({ ...e, eventId: e.id, type: 'event' }));
     // el primer enemigo nunca es un evento
@@ -116,7 +128,7 @@ export class NocheviejaGame {
   }
 
   #scaleBoss(needs, n) {
-    const extra = n >= 6 ? 2 : n >= 4 ? 1 : 0;
+    const extra = Math.max(0, Math.floor((n - 2) / this.config.bossExtraPerPlayers));
     return Object.fromEntries(Object.entries(needs).map(([s, k]) => [s, k + extra]));
   }
 
@@ -135,12 +147,28 @@ export class NocheviejaGame {
     return { id, kind: 'symbol', symbols: kind.split('+') };
   }
 
+  /** Si el mazo se acaba, el descarte se baraja y vuelve a ser mazo. */
+  #recycle(player) {
+    if (!player.deck.length && player.discard.length) {
+      player.deck = shuffle(player.discard, this.random);
+      player.discard = [];
+    }
+  }
+
   #refill(player) {
-    while (player.hand.length < this.handSize && player.deck.length) player.hand.push(player.deck.pop());
+    while (player.hand.length < this.handSize) {
+      this.#recycle(player);
+      if (!player.deck.length) break;
+      player.hand.push(player.deck.pop());
+    }
   }
 
   #draw(player, n) {
-    for (let i = 0; i < n && player.deck.length; i++) player.hand.push(player.deck.pop());
+    for (let i = 0; i < n; i++) {
+      this.#recycle(player);
+      if (!player.deck.length) break;
+      player.hand.push(player.deck.pop());
+    }
   }
 
   #reveal() {
@@ -235,7 +263,9 @@ export class NocheviejaGame {
   #take(player, cardId) {
     const idx = player.hand.findIndex((c) => c.id === cardId);
     if (idx < 0) return null;
-    return player.hand.splice(idx, 1)[0];
+    const card = player.hand.splice(idx, 1)[0];
+    if (!card.ability) player.discard.push(card);
+    return card;
   }
 
   #play(player, cardId) {
@@ -374,7 +404,7 @@ export class NocheviejaGame {
         break;
       case 'cunado':
         for (const p of players) {
-          for (let i = 0; i < 2 && p.hand.length; i++) p.hand.splice(Math.floor(this.random() * p.hand.length), 1);
+          for (let i = 0; i < 2 && p.hand.length; i++) p.discard.push(...p.hand.splice(Math.floor(this.random() * p.hand.length), 1));
         }
         break;
       case 'apagon':
@@ -402,7 +432,7 @@ export class NocheviejaGame {
 
   #checkOutOfCards() {
     if (this.status !== 'playing' || !this.current || this.isEvent()) return;
-    const anyCards = [...this.players.values()].some((p) => p.hand.length || p.deck.length);
+    const anyCards = [...this.players.values()].some((p) => p.hand.length || p.deck.length || p.discard.length);
     if (!anyCards) this.#finish('lost', 'Os habéis quedado sin cartas');
   }
 

@@ -57,7 +57,7 @@ test('empieza eligiendo héroe; el host reparte al resto', () => {
   assert.equal(g.status, 'playing');
   assert.equal(g.players.get('a').heroId, 'dj');
   assert.ok(g.players.get('b').heroId, 'a Beto se le asigna un héroe');
-  assert.equal(g.getPlayerView('a').hand.length, 6);
+  assert.equal(g.getPlayerView('a').hand.length, 8);
   assert.equal(g.current.enemy.type, 'monster', 'la primera carta siempre es un monstruo');
   assert.equal(g.dungeon.at(-1).type, 'boss', 'cada planta acaba en jefe');
 });
@@ -149,4 +149,18 @@ test('el tiempo a 0 hace perder', () => {
   g.tick(api.t);
   assert.equal(g.status, 'lost');
   assert.equal(g.onAction('a', { type: 'play', cardId: 'c1' }).ok, false);
+});
+
+test('el mazo se recicla con el descarte y el trabajo crece con el grupo', () => {
+  const { g } = newGame();
+  const a = g.players.get('a');
+  a.discard.push(...a.deck.splice(0));
+  const card = a.hand.find((c) => c.kind !== 'action');
+  g.onAction('a', { type: 'discard', cardId: card.id });
+  assert.equal(a.hand.length, 8, 'roba del descarte barajado');
+
+  const big = new NocheviejaGame({ players: Array.from({ length: 7 }, (_, i) => ({ id: `p${i}`, name: `P${i}` })), api: fakeApi() });
+  big.onAction('host', { type: 'begin' });
+  assert.ok(big.totalEnemies > g.totalEnemies * 2, 'más enemigos con 7 jugadores');
+  assert.ok(big.timeLeftMs < g.timeLeftMs, 'y menos reloj por planta');
 });
