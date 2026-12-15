@@ -8,7 +8,7 @@ Primer juego: **Nochevieja en la Mazmorra**, un juego de cartas cooperativo y co
 
 1. Abre `https://TU-DESPLIEGUE/host` en la TV o el portátil.
 2. Cada jugador escanea el QR (o entra en la web y escribe el código de 4 letras), pone su nombre y elige avatar.
-3. Con 2 a 6 jugadores dentro, pulsa **¡Empezar partida!** en la pantalla grande.
+3. Con 2 a 8 jugadores dentro, pulsa **¡Empezar partida!** en la pantalla grande.
 
 ### Reglas
 
@@ -28,7 +28,8 @@ Primer juego: **Nochevieja en la Mazmorra**, un juego de cartas cooperativo y co
    - Al final de cada planta espera un **jefe** 👑 con una combinación enorme.
 3. **Cartas de acción**: **Brindis 🥂** (todo el grupo roba 2), **Uvas 🍇** (para el reloj 5 s), **Confeti 🎊** (anula un evento).
 4. Tras jugar, robas automáticamente hasta llenar la mano. Si una carta no te sirve, tírala con 🗑️ para robar otra (gastas mazo).
-5. **Perdéis** si el reloj llega a 0 o el grupo se queda sin cartas. Cada planta empieza con mazos nuevos y más enemigos.
+5. Antes de empezar se elige la **dificultad** en la pantalla grande (Fácil, Normal o Difícil cambia la duración de los relojes).
+6. **Perdéis** si el reloj llega a 0 o el grupo se queda sin cartas. Cada planta empieza con mazos nuevos y más enemigos.
 
 Consejos para la fiesta:
 
@@ -36,6 +37,18 @@ Consejos para la fiesta:
 - Mientras se juega, los móviles intentan mantener la pantalla encendida.
 
 Si un móvil se bloquea o se recarga la página, vuelve a entrar solo en la misma sala (la sesión se guarda en el navegador). Si se recarga la pantalla host, recupera también su sala.
+
+## Jugar en casa sin depender de internet (Windows)
+
+Para la fiesta puedes usar el portátil como servidor y conectar los móviles por la wifi de casa:
+
+1. Necesitas [Node.js](https://nodejs.org) instalado (versión LTS).
+2. Descarga el juego: en GitHub, botón verde **Code → Download ZIP**, y descomprímelo (por ejemplo en el Escritorio).
+3. Haz doble clic en **`Jugar.bat`**. La primera vez instala lo necesario (hace falta internet solo esa vez, 1-2 min).
+4. Se abre el navegador con el QR. Si Windows pregunta por el Firewall, marca **Redes privadas** y pulsa **Permitir**.
+5. Los móviles, conectados a la **misma wifi**, escanean el QR. Conecta el portátil a la tele por HDMI.
+
+Si los móviles no cargan la página: comprueba que están en la misma wifi (no en datos móviles ni en la red de invitados) y, si el portátil tiene varias redes, elige otra en el desplegable que sale bajo el código de sala.
 
 ## Desarrollo local
 

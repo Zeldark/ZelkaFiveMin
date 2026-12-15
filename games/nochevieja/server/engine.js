@@ -98,7 +98,8 @@ export class NocheviejaGame {
       while (pool.length < count) pool = pool.concat(shuffle(list, this.random));
       return pool.slice(0, count);
     };
-    const monsters = pick(MONSTERS, stage.monsters + n).map((m) => ({ ...m, type: 'monster' }));
+    // con grupos grandes el ritmo no crece en proporción (cada enemigo admite pocas cartas)
+    const monsters = pick(MONSTERS, stage.monsters + Math.min(n, 5)).map((m) => ({ ...m, type: 'monster' }));
     const obstacles = pick(OBSTACLES, stage.obstacles).map((o) => ({ ...o, type: 'obstacle' }));
     const events = pick(EVENTS, stage.events).map((e) => ({ ...e, eventId: e.id, type: 'event' }));
     // el primer enemigo nunca es un evento

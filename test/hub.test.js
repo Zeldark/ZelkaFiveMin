@@ -73,3 +73,21 @@ test('reconexión de jugador con su token', async () => {
     await hub.close();
   }
 });
+
+test('caben hasta 8 jugadores y "jugar otra vez" mantiene la dificultad', async () => {
+  const hub = await startHub();
+  try {
+    const host = hub.client();
+    const { code } = await host.call('host:create', {});
+    for (let i = 0; i < 8; i++) assert.ok((await hub.client().call('player:join', { code, name: `J${i}` })).ok);
+    assert.equal((await hub.client().call('player:join', { code, name: 'J9' })).ok, false, 'el noveno no cabe');
+    const room = hub.manager.rooms.get(code);
+    assert.ok((await host.call('host:start', { difficulty: 'facil' })).ok);
+    assert.ok((await host.call('host:start')).ok);
+    assert.deepEqual(room.lastOptions, { difficulty: 'facil' });
+    room.game.onAction('host', { type: 'begin' });
+    assert.equal(room.game.timeLeftMs, 3 * 60_000 * 1.5);
+  } finally {
+    await hub.close();
+  }
+});
