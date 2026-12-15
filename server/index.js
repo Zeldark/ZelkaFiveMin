@@ -22,12 +22,15 @@ const io = new Server(http, {
 });
 const manager = new RoomManager(io, serverGames);
 
-// IPs de red local, para que el QR funcione aunque el host abra la web en localhost
+// IPs de red local, para que el QR funcione aunque el host abra la web en localhost.
+// Primero las de wifi/ethernet de casa (192.168.x), al final las de máquinas virtuales.
+const VIRTUAL = /vethernet|virtualbox|vmware|wsl|hyper-v|docker|vbox|loopback|tailscale|zerotier|hamachi/i;
+const lanScore = (name, ip) => (VIRTUAL.test(name) ? 100 : 0) + (ip.startsWith('192.168.') ? 0 : ip.startsWith('10.') ? 1 : 2);
 const lanAddresses = () =>
-  Object.values(networkInterfaces())
-    .flat()
-    .filter((i) => i && i.family === 'IPv4' && !i.internal)
-    .map((i) => i.address);
+  Object.entries(networkInterfaces())
+    .flatMap(([name, list]) => (list ?? []).filter((i) => i.family === 'IPv4' && !i.internal && !i.address.startsWith('169.254.')).map((i) => ({ name, ip: i.address })))
+    .sort((a, b) => lanScore(a.name, a.ip) - lanScore(b.name, b.ip))
+    .map((i) => i.ip);
 
 app.get('/api/info', (_req, res) => {
   res.json({

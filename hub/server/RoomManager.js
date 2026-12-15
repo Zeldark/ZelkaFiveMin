@@ -259,6 +259,9 @@ export class Room {
 
   // ---------- Partida ----------
   startGame(options = {}) {
+    // "Jugar otra vez" reutiliza las opciones de la última partida
+    if (options && Object.keys(options).length) this.lastOptions = options;
+    options = this.lastOptions ?? {};
     const n = this.players.size;
     if (n < this.plugin.minPlayers) throw new PublicError(`Hacen falta al menos ${this.plugin.minPlayers} jugadores`);
     this.stopGame();

@@ -90,3 +90,13 @@ button, input { font: inherit; color: inherit; }
 .player-lobby h2 { margin: 0; }
 .mute-btn { position: fixed; bottom: 16px; left: 16px; z-index: 60; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); font-size: 1.4rem; cursor: pointer; opacity: 0.7; }
 .mute-btn:hover { opacity: 1; }
+.lan-pick { margin-top: 8px; text-align: center; }
+.lan-pick select { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
+.lobby-options { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 4px 0 8px; }
+.segmented { display: flex; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; }
+.segmented button { border: 0; background: none; padding: 8px 14px; border-radius: 9px; cursor: pointer; font-weight: 700; color: var(--muted); }
+.segmented button.on { background: var(--gold); color: #241000; }
+/* con muchos jugadores la lista va en dos columnas */
+.players-card .player-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.players-card .player-list li.muted { grid-column: 1 / -1; }
+.host-lobby { gap: 16px; padding-top: 20px; }

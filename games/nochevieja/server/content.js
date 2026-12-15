@@ -103,5 +103,5 @@ export const STAGES = [
   { name: 'Planta 3 · La Azotea de las Campanadas', monsters: 5, obstacles: 2, events: 3, timeMs: 3.5 * 60_000 },
 ];
 
-export const HAND_SIZE = { 1: 6, 2: 6, 3: 5, 4: 5, 5: 4, 6: 4 };
+export const HAND_SIZE = { 1: 6, 2: 6, 3: 5, 4: 5, 5: 4, 6: 4, 7: 4, 8: 4 };
 export const EVENT_COUNTDOWN_MS = 5_000;

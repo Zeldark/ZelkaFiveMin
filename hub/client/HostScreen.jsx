@@ -8,17 +8,22 @@ import { MuteButton } from './MuteButton.jsx';
 
 function useJoinBase() {
   const [base, setBase] = useState(location.origin);
+  const [choices, setChoices] = useState([]);
   useEffect(() => {
     fetch('/api/info')
       .then((r) => r.json())
       .then(({ publicUrl, lan }) => {
         if (publicUrl) return setBase(publicUrl.replace(/\/$/, ''));
         const local = ['localhost', '127.0.0.1', '::1'].includes(location.hostname);
-        if (local && lan?.length) setBase(`${location.protocol}//${lan[0]}:${location.port}`);
+        if (local && lan?.length) {
+          const urls = lan.map((ip) => `${location.protocol}//${ip}:${location.port}`);
+          setChoices(urls);
+          setBase(urls[0]);
+        }
       })
       .catch(() => {});
   }, []);
-  return base;
+  return [base, choices, setBase];
 }
 
 export function HostScreen({ games, defaultGameId }) {
@@ -34,7 +39,8 @@ export function HostScreen({ games, defaultGameId }) {
     else setError(res.error);
   }, [defaultGameId]);
   const hub = useHub(resume);
-  const base = useJoinBase();
+  const [base, lanChoices, setBase] = useJoinBase();
+  const [options, setOptions] = useState(() => storage.get('options') ?? {});
   const { room, view, connected } = hub;
   useWakeLock(Boolean(room));
 
@@ -61,7 +67,8 @@ export function HostScreen({ games, defaultGameId }) {
   const joinUrl = `${base}/j/${room.code}`;
   const enough = room.players.length >= room.minPlayers;
   const start = async () => {
-    const res = await emitAck('host:start');
+    storage.set('options', options);
+    const res = await emitAck('host:start', options);
     if (!res.ok) setError(res.error);
   };
 
@@ -80,6 +87,18 @@ export function HostScreen({ games, defaultGameId }) {
           <p className="join-url">{joinUrl.replace(/^https?:\/\//, '').replace(/\/j\/.*$/, '')}</p>
           <p className="muted">con el código</p>
           <p className="room-code">{room.code}</p>
+          {lanChoices.length > 1 && (
+            <label className="tiny lan-pick">
+              ¿Los móviles no conectan? Prueba otra red:{' '}
+              <select value={base} onChange={(e) => setBase(e.target.value)}>
+                {lanChoices.map((url) => (
+                  <option key={url} value={url}>
+                    {url.replace(/^https?:\/\//, '')}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </section>
         <section className="players-card">
           <h2>
@@ -94,6 +113,7 @@ export function HostScreen({ games, defaultGameId }) {
             ))}
             {room.players.length === 0 && <li className="muted">Esperando a que entre alguien…</li>}
           </ul>
+          {game?.LobbyOptions && <game.LobbyOptions options={options} setOptions={setOptions} />}
           <button className="btn big" disabled={!enough} onClick={start}>
             {enough ? '¡Empezar partida!' : `Faltan ${room.minPlayers - room.players.length} jugador(es)`}
           </button>

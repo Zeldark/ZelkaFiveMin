@@ -1,5 +1,6 @@
 import { HostView } from './HostView.jsx';
 import { PlayerView } from './PlayerView.jsx';
+import { LobbyOptions } from './LobbyOptions.jsx';
 import './game.css';
 
 export default {
@@ -8,4 +9,5 @@ export default {
   tagline: 'Derrotad a los monstruos de la resaca antes de que suenen las campanadas',
   HostView,
   PlayerView,
+  LobbyOptions,
 };
