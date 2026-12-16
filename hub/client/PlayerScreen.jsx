@@ -116,7 +116,7 @@ function JoinForm({ initialCode, onJoined }) {
       {initialCode && <p className="muted">Sala <strong>{initialCode}</strong></p>}
       <label>
         Tu nombre
-        <input value={name} onChange={(e) => setName(e.target.value.slice(0, 16))} placeholder="Ej. Lucía" maxLength={16} required autoFocus />
+        <input value={name} onChange={(e) => setName(e.target.value.slice(0, 16))} placeholder="Ej. Miguel" maxLength={16} required autoFocus />
       </label>
       <AvatarPicker value={avatar} onChange={setAvatar} />
       {error && <p className="error">{error}</p>}

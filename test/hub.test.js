@@ -10,10 +10,10 @@ test('lobby: crear sala, unirse, sincronizar y reconectar', async () => {
     assert.ok(ok);
     assert.match(code, /^[A-Z]{4}$/);
 
-    const ana = hub.client();
-    const joinA = await ana.call('player:join', { code: code.toLowerCase(), name: '  Ana  ', avatar: '🦄' });
+    const miguel = hub.client();
+    const joinA = await miguel.call('player:join', { code: code.toLowerCase(), name: '  Miguel  ', avatar: '🦄' });
     assert.ok(joinA.ok);
-    const dup = await hub.client().call('player:join', { code, name: 'ana' });
+    const dup = await hub.client().call('player:join', { code, name: 'miguel' });
     assert.equal(dup.ok, false, 'nombre repetido rechazado');
     const bad = await hub.client().call('player:join', { code: 'ZZZZ', name: 'X' });
     assert.equal(bad.ok, false);
@@ -21,17 +21,17 @@ test('lobby: crear sala, unirse, sincronizar y reconectar', async () => {
     // con 1 jugador no se puede empezar
     assert.equal((await host.call('host:start')).ok, false);
 
-    const beto = hub.client();
-    await beto.call('player:join', { code, name: 'Beto', avatar: '🐸' });
+    const sandra = hub.client();
+    await sandra.call('player:join', { code, name: 'Sandra', avatar: '🐸' });
     await wait();
-    assert.deepEqual(host.last['room:state'].players.map((p) => p.name), ['Ana', 'Beto']);
+    assert.deepEqual(host.last['room:state'].players.map((p) => p.name), ['Miguel', 'Sandra']);
 
-    // Beto se desconecta (móvil bloqueado) y vuelve con su token
-    beto.close();
+    // Sandra se desconecta (móvil bloqueado) y vuelve con su token
+    sandra.close();
     await wait();
     assert.equal(host.last['room:state'].players[1].connected, false);
-    const beto2 = hub.client();
-    const resumed = await beto2.call('player:resume', { code, playerId: host.last['room:state'].players[1].id, token: 'mal' });
+    const sandra2 = hub.client();
+    const resumed = await sandra2.call('player:resume', { code, playerId: host.last['room:state'].players[1].id, token: 'mal' });
     assert.equal(resumed.ok, false, 'token incorrecto rechazado');
 
     // host recarga la página y recupera la sala
@@ -41,13 +41,13 @@ test('lobby: crear sala, unirse, sincronizar y reconectar', async () => {
 
     assert.ok((await host2.call('host:start')).ok);
     await wait();
-    assert.equal(ana.last['room:state'].phase, 'playing');
+    assert.equal(miguel.last['room:state'].phase, 'playing');
     await wait();
     assert.equal(host2.last['game:view'].status, 'heroes', 'empieza eligiendo héroe');
-    assert.ok(ana.last['game:view'].heroes.length === 8, 'el jugador ve los 8 héroes');
+    assert.ok(miguel.last['game:view'].heroes.length === 8, 'el jugador ve los 8 héroes');
 
     // un jugador no puede hacer de host
-    assert.equal((await ana.call('host:lobby')).ok, false);
+    assert.equal((await miguel.call('host:lobby')).ok, false);
     // no se puede unir nadie con la partida empezada
     assert.equal((await hub.client().call('player:join', { code, name: 'Tarde' })).ok, false);
   } finally {
