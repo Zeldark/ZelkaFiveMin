@@ -1,6 +1,7 @@
 import { HostView } from './HostView.jsx';
 import { PlayerView } from './PlayerView.jsx';
 import { LobbyOptions } from './LobbyOptions.jsx';
+import { Tutorial, TutorialButton } from './Tutorial.jsx';
 import './game.css';
 
 export default {
@@ -12,4 +13,6 @@ export default {
   HostView,
   PlayerView,
   LobbyOptions,
+  Tutorial,
+  TutorialButton,
 };

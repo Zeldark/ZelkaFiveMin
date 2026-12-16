@@ -73,6 +73,7 @@ export function PlayerScreen({ games, initialCode }) {
       {myPlayer && <LobbyAvatar player={myPlayer} />}
       <h2>¡Hola, {myPlayer?.name}!</h2>
       <p className="muted">Mira la pantalla grande. La partida empieza cuando el host lo diga.</p>
+      {game?.TutorialButton && <game.TutorialButton className="btn big" label="📖 Aprende a jugar (1 min)" compact />}
       <ul className="player-list compact">
         {room.players.map((p) => (
           <li key={p.id}>
