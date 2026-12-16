@@ -7,8 +7,8 @@ function fakeApi(start = 1_000_000) {
   return api;
 }
 const PLAYERS = [
-  { id: 'a', name: 'Ana', avatar: '🦄' },
-  { id: 'b', name: 'Beto', avatar: '🐸' },
+  { id: 'a', name: 'Miguel', avatar: '🦄' },
+  { id: 'b', name: 'Sandra', avatar: '🐸' },
 ];
 
 function newGame({ heroes = { a: 'sumiller', b: 'pirotecnico' }, config } = {}) {
@@ -56,7 +56,7 @@ test('empieza eligiendo héroe; el host reparte al resto', () => {
   g.onAction('host', { type: 'begin' });
   assert.equal(g.status, 'playing');
   assert.equal(g.players.get('a').heroId, 'dj');
-  assert.ok(g.players.get('b').heroId, 'a Beto se le asigna un héroe');
+  assert.ok(g.players.get('b').heroId, 'a Sandra se le asigna un héroe');
   assert.equal(g.getPlayerView('a').hand.length, 8);
   assert.equal(g.current.enemy.type, 'monster', 'la primera carta siempre es un monstruo');
   assert.equal(g.dungeon.at(-1).type, 'boss', 'cada planta acaba en jefe');
