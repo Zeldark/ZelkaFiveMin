@@ -102,7 +102,16 @@ export const MONSTERS = [
   { name: 'Cangrejo de la Gamba Pasada', art: 'monstruos/monster-cangrejo-gamba-pasada.png', emoji: '🦀', needs: { sword: 1, shield: 1 } },
   { name: 'Araña de la Guirnalda', art: 'monstruos/monster-arana-guirnalda.png', emoji: '🕷️', needs: { arrow: 2, magic: 1 } },
   { name: 'Zombi del Cotillón', art: 'monstruos/monster-zombi-cotillon.png', emoji: '🧟', needs: { sword: 2, magic: 1 } },
+  { name: 'Pulpo de la Ensaladilla', art: 'monstruos/monster-pulpo-ensaladilla.png', emoji: '🐙', needs: { magic: 1, arrow: 2 } },
+  { name: 'Yeti de la Nevera', art: 'monstruos/monster-yeti-nevera.png', emoji: '🥶', needs: { shield: 2, magic: 1 } },
+  { name: 'Diablillo del Petardo', art: 'monstruos/monster-diablillo-petardo.png', emoji: '😈', needs: { sword: 2, arrow: 1 } },
+  { name: 'Momia del Papel de Regalo', art: 'monstruos/monster-momia-regalo.png', emoji: '🎁', needs: { shield: 1, sword: 1, magic: 1 } },
+  { name: 'Búho Insomne', art: 'monstruos/monster-buho-insomne.png', emoji: '🦉', needs: { arrow: 2, shield: 1 } },
+  { name: 'Gólem de Mazapán', art: 'monstruos/monster-golem-mazapan.png', emoji: '🧱', needs: { sword: 1, shield: 2 } },
 ];
+
+/** Monstruos de élite: piden más símbolos y al caer dan tiempo extra. */
+export const ELITE = { extraSymbols: 2, rewardMs: 6000 }; // la recompensa baja con muchos jugadores (hay más élites)
 
 export const OBSTACLES = [
   { name: 'Baño Eternamente Ocupado', art: 'obstaculos/obstacle-bano-ocupado.png', emoji: '🚽', needs: { shield: 3, magic: 1 } },
@@ -119,14 +128,45 @@ export const EVENTS = [
   { id: 'apagon', name: 'Apagón', art: 'eventos/event-apagon.png', emoji: '🔌', text: 'Las manos vuelven al mazo y se roba de nuevo' },
   { id: 'cambio', name: 'Cambio de sitio', art: 'eventos/event-cambio.png', emoji: '🔄', text: 'Pasáis la mano al jugador de la izquierda' },
   { id: 'villancico', name: 'Villancico en bucle', art: 'eventos/event-villancico.png', emoji: '🔔', text: 'El próximo enemigo pide 2 símbolos más' },
+  { id: 'bano', name: 'Cola para el baño', art: 'eventos/event-cola-bano.png', emoji: '🚻', text: 'Un jugador al azar no puede jugar durante 10 segundos' },
+  { id: 'vecino', name: 'El vecino se queja', art: 'eventos/event-vecino.png', emoji: '📢', text: 'Todas las habilidades se recargan desde cero' },
+  { id: 'resaca', name: 'Resaca adelantada', art: 'eventos/event-resaca.png', emoji: '🤢', text: 'El reloj corre el doble de rápido 10 segundos' },
 ];
 
-/** Jefes, uno por planta. */
-export const BOSSES = [
-  { name: 'El Rey del Turrón Duro', art: 'jefes/boss-rey-turron-duro.png', emoji: '🤴', needs: { sword: 3, shield: 3, arrow: 2 } },
-  { name: 'La Bruja del Cava Caliente', art: 'jefes/boss-bruja-cava-caliente.png', emoji: '🧙‍♀️', needs: { magic: 4, arrow: 3, shield: 2, sword: 2 } },
-  { name: 'El Último Segundo del Año', art: 'jefes/boss-ultimo-segundo.png', emoji: '⌛', needs: { sword: 4, shield: 4, arrow: 4, magic: 4 } },
+/** Ambiente de cada planta: se sortea uno (casi todos son malos). */
+export const CURSES = [
+  { id: 'niebla', name: 'Niebla de hielo seco', emoji: '🌫️', text: 'Los móviles no marcan qué cartas sirven' },
+  { id: 'resbalon', name: 'Suelo pegajoso', emoji: '🧃', text: 'Manos de 1 carta menos' },
+  { id: 'cobertura', name: 'Sin cobertura', emoji: '📵', text: 'Las habilidades tardan el doble en recargarse' },
+  { id: 'eco', name: 'Música a tope', emoji: '🔊', text: 'Los eventos explotan en 3 segundos' },
+  { id: 'tacanos', name: 'Barra libre cerrada', emoji: '💸', text: 'Tirar una carta cuesta 2 segundos de reloj' },
+  { id: 'happy', name: 'Happy hour', emoji: '🍹', text: '¡Buena suerte! Manos de 1 carta más' },
 ];
+
+/** Poderes de jefe: se sortea uno por jefe en cada partida. */
+export const BOSS_POWERS = [
+  { id: 'regenera', name: 'Se regenera', emoji: '💚', text: 'Cada 15 s recupera un símbolo', everyMs: 15_000 },
+  { id: 'coraza', name: 'Coraza', emoji: '🛡️', text: 'Las primeras cartas rebotan' },
+  { id: 'grito', name: 'Grito ensordecedor', emoji: '😱', text: 'Cada 20 s todos pierden 1 carta', everyMs: 20_000 },
+  { id: 'prisa', name: 'Prisas', emoji: '⏩', text: 'Mientras vive, el reloj corre 1,5 veces más rápido' },
+];
+
+/** Jefes: cada planta sortea uno de su lista. */
+export const BOSS_POOLS = [
+  [
+    { name: 'El Rey del Turrón Duro', art: 'jefes/boss-rey-turron-duro.png', emoji: '🤴', needs: { sword: 3, shield: 3, arrow: 2 } },
+    { name: 'La Reina de las Serpentinas', art: 'jefes/boss-reina-serpentinas.png', emoji: '👸', needs: { arrow: 3, magic: 3, shield: 2 } },
+  ],
+  [
+    { name: 'La Bruja del Cava Caliente', art: 'jefes/boss-bruja-cava-caliente.png', emoji: '🧙‍♀️', needs: { magic: 4, arrow: 3, shield: 2, sword: 2 } },
+    { name: 'El Dragón de la Traca', art: 'jefes/boss-dragon-traca.png', emoji: '🐉', needs: { sword: 4, arrow: 3, magic: 2, shield: 2 } },
+  ],
+  [
+    { name: 'El Último Segundo del Año', art: 'jefes/boss-ultimo-segundo.png', emoji: '⌛', needs: { sword: 4, shield: 4, arrow: 4, magic: 4 } },
+    { name: 'El Gran Cotillón Viviente', art: 'jefes/boss-gran-cotillon.png', emoji: '🎭', needs: { sword: 4, shield: 4, arrow: 4, magic: 4 } },
+  ],
+];
+export const BOSSES = BOSS_POOLS.map((pool) => pool[0]);
 
 /** Plantas de la mazmorra, de menos a más difícil. */
 export const STAGES = [

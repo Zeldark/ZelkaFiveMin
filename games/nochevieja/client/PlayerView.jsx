@@ -96,8 +96,11 @@ export function PlayerView({ hub, view, me }) {
   const asked = new Set(asks.map((r) => r.symbol));
   const nameOf = (id) => view.names?.[id] ?? 'Alguien';
   const askable = isEvent ? ['confeti'] : Object.entries(enemy?.needs ?? {}).filter(([s, n]) => (enemy.have?.[s] ?? 0) < n).map(([s]) => s);
+  const fog = view.hand.some((c) => c.useful === null);
   const hint = !playing || view.paused
     ? null
+    : view.blockedMs > 0
+      ? `🚻 Estás en la cola del baño: ${Math.ceil(view.blockedMs / 1000)} s sin jugar`
     : asks.length
       ? (
           <>
@@ -108,7 +111,7 @@ export function PlayerView({ hub, view, me }) {
       ? '¡Juega tu Confeti 🎊 ya para anular el evento!'
       : isEvent
         ? 'Evento ⚡: si alguien tiene Confeti 🎊, ¡que lo juegue!'
-        : view.hand.length > 0 && !view.hand.some((c) => c.useful)
+        : !fog && view.hand.length > 0 && !view.hand.some((c) => c.useful)
           ? 'Ninguna carta sirve: tira una con 🗑️ para robar otra'
           : null;
 
@@ -116,6 +119,7 @@ export function PlayerView({ hub, view, me }) {
     <div className={`nv-player ${enemy?.type === 'event' ? 'under-event' : ''} ${flash ? `flash-${flash}` : ''}`}>
       <header className="nv-phone-top">
         <Timer ms={view.timeLeftMs} total={view.totalTimeMs} frozenMs={view.frozenMs} />
+        {view.curse && <div className="tiny curse-line">{view.curse.emoji} {view.curse.name}: {view.curse.text}</div>}
         {enemy && (
           <div className="mini-enemy">
             <Sprite className="enemy-emoji small" art={enemy.art} fallback={enemy.emoji} />
@@ -147,11 +151,11 @@ export function PlayerView({ hub, view, me }) {
       )}
       <main className="hand">
         {view.hand.map((card) => (
-          <div key={card.id} className={`hand-card ${card.useful ? 'useful' : 'useless'} ${pending === card.id ? 'pending' : ''} ${card.useful && [...asked].some((s) => cardMatches(card, s)) ? 'asked' : ''}`}>
+          <div key={card.id} className={`hand-card ${card.useful === null ? 'fog' : card.useful ? 'useful' : 'useless'} ${pending === card.id ? 'pending' : ''} ${card.useful && [...asked].some((s) => cardMatches(card, s)) ? 'asked' : ''}`}>
             <button className="play" onClick={() => send({ type: 'play', cardId: card.id }, card.id)} disabled={!playing}>
               <CardFace card={card} />
             </button>
-            {!card.useful && playing && enemy?.type !== 'event' && (
+            {card.useful !== true && playing && enemy?.type !== 'event' && (
               <button className="discard" onClick={() => send({ type: 'discard', cardId: card.id }, card.id)} aria-label="Descartar">
                 🗑️
               </button>

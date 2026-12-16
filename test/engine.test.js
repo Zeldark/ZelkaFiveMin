@@ -242,3 +242,48 @@ test('pedir símbolos: solo los que faltan y con pausa entre peticiones', () => 
   g.tick(api.t);
   assert.equal(g.getPlayerView('b').requests.length, 0);
 });
+
+test('variedad: ambientes, élites y poderes de jefe', () => {
+  const { g, api } = newGame({ config: { curseFrom: 0, eliteChance: 1 } });
+  assert.ok(g.getHostView().curse, 'la planta tiene ambiente');
+  const elites = g.dungeon.filter((e) => e.elite);
+  assert.ok(elites.length > 0, 'hay élites');
+  const boss = g.dungeon.at(-1);
+  assert.equal(boss.type, 'boss');
+  assert.ok(boss.power, 'el jefe tiene poder');
+  // jefe con coraza: las primeras cartas rebotan
+  g.dungeon = [];
+  g.current = { enemy: { ...boss, power: { id: 'coraza' }, armor: 1, needs: { sword: 1, shield: 1, arrow: 1, magic: 1 } }, have: { sword: 0, shield: 0, arrow: 0, magic: 0 }, table: [] };
+  const p = g.players.get('a');
+  p.hand = [{ id: 'x1', kind: 'wild' }, { id: 'x2', kind: 'wild' }];
+  assert.ok(g.onAction('a', { type: 'play', cardId: 'x1' }).ok);
+  assert.equal(Object.values(g.current.have).reduce((a, b) => a + b), 0, 'rebota');
+  assert.ok(g.onAction('a', { type: 'play', cardId: 'x2' }).ok);
+  assert.equal(Object.values(g.current.have).reduce((a, b) => a + b), 1, 'ya cuenta');
+  api.t += 1;
+});
+
+test('evento «Cola para el baño» bloquea a un jugador 10 s', () => {
+  const { g, api } = newGame();
+  g.current = { enemy: { type: 'event', eventId: 'bano', name: 'Cola', emoji: '🚻', text: '' }, have: {}, table: [], endsAt: api.t };
+  api.t += 10;
+  g.tick(api.t);
+  const blocked = ['a', 'b'].filter((id) => g.getPlayerView(id).blockedMs > 0);
+  assert.equal(blocked.length, 1);
+  const card = g.getPlayerView(blocked[0]).hand[0];
+  assert.equal(g.onAction(blocked[0], { type: 'discard', cardId: card.id }).ok, false);
+});
+
+test('Hardcore: jefes más duros y menos reloj que Normal', async () => {
+  const { default: plugin } = await import('../games/nochevieja/server/index.js');
+  const mk = (difficulty) => {
+    const api = fakeApi();
+    const g = plugin.createGame({ players: PLAYERS, api, options: { difficulty } });
+    g.onAction('host', { type: 'begin' });
+    return g;
+  };
+  const n = mk('normal'), h = mk('hardcore');
+  assert.ok(h.timeLeftMs < n.timeLeftMs);
+  const sum = (g) => Object.values(g.dungeon.at(-1).needs).reduce((a, b) => a + b);
+  assert.ok(sum(h) > sum(n));
+});

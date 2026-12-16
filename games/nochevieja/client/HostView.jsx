@@ -28,6 +28,9 @@ const SOUND_FOR = {
   victory: 'victory',
   'defeat-game': 'lose',
   request: 'click',
+  'boss-power': 'error',
+  armor: 'cancel',
+  blocked: 'error',
 };
 
 export function HostView({ hub, room, view }) {
@@ -42,6 +45,17 @@ export function HostView({ hub, room, view }) {
     switch (e.type) {
       case 'stage-start':
         float({ art: `carteles/banner-planta${e.stage + 1}.png`, emoji: '🚪', text: e.name, kind: 'stage-banner' }, 2800);
+        if (e.curse) setTimeout(() => float({ emoji: e.curse.emoji, text: `${e.curse.name}: ${e.curse.text}`, kind: 'bad big' }, 2600), 2900);
+        break;
+      case 'boss-power':
+        float({ emoji: e.emoji, text: e.name, kind: 'bad' });
+        setFlash('bad');
+        break;
+      case 'armor':
+        float({ emoji: '🛡️', text: e.left ? `¡Rebota! Coraza: ${e.left}` : '¡Coraza rota!', kind: e.left ? 'bad' : 'good' });
+        break;
+      case 'blocked':
+        float({ emoji: '🚻', text: `${who?.name ?? ''} se va a la cola del baño`, kind: 'bad' }, 1800);
         break;
       case 'defeated':
         float({ emoji: '💥', text: `¡${e.enemy.name} derrotado!`, kind: 'good' });
@@ -129,23 +143,38 @@ export function HostView({ hub, room, view }) {
       <header className="nv-top">
         <div className="nv-progress">
           <div className="stage-name">{view.practice && <span className="practice-tag">🎓 PRÁCTICA</span>} {view.stage?.name}</div>
+          {view.curse && (
+            <div className="curse-tag" title={view.curse.text}>
+              {view.curse.emoji} {view.curse.name}: <span className="muted">{view.curse.text}</span>
+            </div>
+          )}
           <span className="muted">
             Carta {Math.min(view.defeatedInStage + 1, view.totalEnemies)} de {view.totalEnemies} · quedan {view.remaining}
           </span>
         </div>
-        <Timer ms={view.timeLeftMs} total={view.totalTimeMs} frozenMs={view.frozenMs} big />
+        <div className="timer-wrap">
+          {(view.fastMs > 0 || enemy?.power?.id === 'prisa') && <span className="fast-tag">⏩ {view.fastMs > 0 ? '×2' : '×1,5'}</span>}
+          <Timer ms={view.timeLeftMs} total={view.totalTimeMs} frozenMs={view.frozenMs} big />
+        </div>
       </header>
 
       <main className="nv-stage">
         {enemy ? (
           <section className={`enemy-card type-${enemy.type}`} key={enemy.id}>
             {enemy.type !== 'monster' && <div className="enemy-type">{{ boss: '👑 Jefe', obstacle: '🚧 Obstáculo', event: '⚡ Evento' }[enemy.type]}</div>}
+            {enemy.elite && <div className="enemy-type elite">⭐ Élite · al caer da +{view.eliteRewardSec} s</div>}
             <div className={`enemy-frame frame-${enemy.type}`}>
               <div className="enemy-emoji" key={enemy.table?.length ?? 0}>
                 <Sprite art={enemy.art} fallback={enemy.emoji} />
               </div>
             </div>
             <h2 className="enemy-name">{enemy.name}</h2>
+            {enemy.power && (
+              <p className="boss-power">
+                {enemy.power.emoji} <strong>{enemy.power.name}</strong>: {enemy.power.text}
+                {enemy.armor > 0 && <span className="armor"> · quedan {enemy.armor} 🛡️</span>}
+              </p>
+            )}
             {enemy.type === 'event' ? (
               <>
                 <p className="event-text">{enemy.text}</p>
