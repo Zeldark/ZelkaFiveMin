@@ -28,6 +28,11 @@ const SOUND_FOR = {
   victory: 'victory',
   'defeat-game': 'lose',
   request: 'click',
+  combo: 'combo',
+  bell: 'bell',
+  vote: 'vote',
+  upgrade: 'power',
+  'bells-start': 'stage',
   'boss-power': 'error',
   armor: 'cancel',
   blocked: 'error',
@@ -80,6 +85,16 @@ export function HostView({ hub, room, view }) {
         float({ art: hero && `habilidades/ability-${hero.ability.id}.png`, emoji: hero?.ability.emoji, text: `${who?.name ?? ''}: ${hero?.ability.name}` });
         break;
       }
+      case 'combo':
+        float({ emoji: '⚡', text: `¡COMBO x${e.x}! ${nameOf(e.with)?.name ?? ''} + ${who?.name ?? ''}`, kind: `combo good ${e.x >= 3 ? 'big' : ''}` }, 1500);
+        if (e.x >= 3) setBurst((b) => b + 1);
+        break;
+      case 'upgrade':
+        float({ emoji: e.upgrade.emoji, text: `Mejora: ${e.upgrade.name}`, kind: 'good big' }, 2200);
+        break;
+      case 'bell':
+        setFlash('bell');
+        break;
       case 'request':
         float({ emoji: '📣', text: `${who?.name ?? ''} pide ${e.symbol === 'confeti' ? 'Confeti 🎊' : ''}`, kind: 'request', symbol: e.symbol }, 1600);
         break;
@@ -110,7 +125,7 @@ export function HostView({ hub, room, view }) {
 
   const [menu, setMenu] = useState(false);
   const status = view?.status;
-  const track = !view || view.paused || status === 'won' || status === 'lost' ? null : status === 'playing' ? (view.enemy?.type === 'boss' ? 'boss' : 'battle') : 'lobby';
+  const track = !view || view.paused || status === 'won' || status === 'lost' || status === 'bells' ? null : status === 'playing' ? (view.enemy?.type === 'boss' ? 'boss' : 'battle') : 'lobby';
   useMusic(track, status === 'playing' && view.timeLeftMs <= 30_000);
 
   const openMenu = () => {
@@ -248,6 +263,7 @@ export function HostView({ hub, room, view }) {
       </main>
 
       {view.status === 'interlude' && <Interlude view={view} />}
+      {view.status === 'bells' && <Bells view={view} />}
       {(view.status === 'won' || view.status === 'lost') && <EndOverlay view={view} />}
     </div>
   );
@@ -317,13 +333,34 @@ function HeroSelect({ room, view }) {
 }
 
 function Interlude({ view }) {
+  const voted = Object.keys(view.votes ?? {}).length;
   return (
     <div className="overlay won">
-      <div className="overlay-box">
+      <div className="overlay-box wide">
         <p className="big-emoji">🍾</p>
         <h1 className="title">¡{view.stage?.name} superada!</h1>
         <p className="tagline">Os quedaban {Math.ceil(view.timeLeftMs / 1000)} segundos.</p>
-        <p className="muted">Respirad, rellenad las copas… La siguiente planta es más dura.</p>
+        {view.offers?.length > 0 ? (
+          <>
+            <p className="muted">Votad en el móvil una mejora para el resto de la partida ({voted}/{view.players.length} votos)</p>
+            <div className="offers">
+              {view.offers.map((u) => (
+                <div key={u.id} className="offer">
+                  <span className="offer-emoji">{u.emoji}</span>
+                  <strong>{u.name}</strong>
+                  <span className="small muted">{u.text}</span>
+                  <span className="offer-votes">
+                    {view.players.filter((p) => view.votes[p.id] === u.id).map((p) => (
+                      <Avatar key={p.id} emoji={p.avatar} />
+                    ))}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="muted">Respirad, rellenad las copas… La siguiente planta es más dura.</p>
+        )}
         <button className="btn big" onClick={() => hostAction({ type: 'continue' })}>
           Subir a la planta {view.stage.index + 2}
         </button>
@@ -331,6 +368,76 @@ function Interlude({ view }) {
     </div>
   );
 }
+
+function Bells({ view }) {
+  const { rung, count, nextInMs } = view.bells;
+  return (
+    <div className="overlay bells">
+      <div className="bells-box">
+        <h1 className="title">{rung === 0 ? '¡Preparad las uvas!' : `🔔 ${rung}`}</h1>
+        <div className={`bell-clock ${rung > 0 ? 'ring' : ''}`} key={rung}>
+          🕛
+        </div>
+        <div className="bell-dots">
+          {Array.from({ length: count }, (_, i) => (
+            <span key={i} className={i < rung ? 'on' : ''}>🍇</span>
+          ))}
+        </div>
+        <p className="tagline">{rung === 0 ? `Toca la uva del móvil con cada campanada · ${Math.ceil(nextInMs / 1000)}…` : 'Toca la uva con cada campanada'}</p>
+        <ul className="bell-players">
+          {view.players.map((p) => (
+            <li key={p.id}>
+              <Avatar emoji={p.avatar} /> {p.name} <strong>{p.grapes}</strong>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function Replay({ highlights, onDone }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (i >= highlights.length) return onDone();
+    sfx(highlights[i].kind === 'boss' ? 'bossDown' : 'reveal');
+    const t = setTimeout(() => setI(i + 1), 2600);
+    return () => clearTimeout(t);
+  }, [i]);
+  const h = highlights[i];
+  if (!h) return null;
+  return (
+    <div className="overlay replay" onClick={onDone}>
+      <div className="replay-box" key={i}>
+        <p className="muted small">🎬 Lo mejor de la partida · {i + 1}/{highlights.length}</p>
+        {h.art ? <Sprite className="replay-art" art={h.art} fallback={h.emoji} /> : <span className="replay-emoji">{h.emoji}</span>}
+        <h2 className="title">{h.text}</h2>
+        <p className="muted">Planta {h.stage + 1}{h.secs != null ? ` · quedaban ${h.secs} s` : ''}</p>
+        <button className="btn secondary" onClick={onDone}>Saltar ⏭</button>
+      </div>
+    </div>
+  );
+}
+
+function RecordBox({ record }) {
+  if (!record) return null;
+  const { newRecord, comboRecord, best, unlocked = [], totals } = record;
+  if (!newRecord && !comboRecord && !unlocked.length && !totals) return null;
+  return (
+    <div className="record-box">
+      {newRecord && best && <p className="record-new">🏆 ¡Nuevo récord! {fmtSecs(best.usedMs)} en total</p>}
+      {comboRecord && <p className="record-new">⚡ ¡Nuevo récord de combo!</p>}
+      {unlocked.map((a) => (
+        <p key={a.id} className="unlocked">
+          {a.emoji} <strong>Logro desbloqueado: {a.name}</strong> <span className="muted small">· {a.text}</span>
+        </p>
+      ))}
+      {totals && <p className="tiny">Logros: {totals.achievements}/{totals.of} · Partidas: {totals.played} · Victorias: {totals.wins}</p>}
+    </div>
+  );
+}
+
+const fmtSecs = (ms) => `${Math.floor(ms / 60000)}:${String(Math.round((ms % 60000) / 1000)).padStart(2, '0')}`;
 
 function startReal() {
   const options = { ...(storage.get('options') ?? {}), mode: 'normal' };
@@ -365,6 +472,8 @@ function Awards({ awards, players }) {
 
 function EndOverlay({ view }) {
   const won = view.status === 'won';
+  const [replayDone, setReplayDone] = useState(!view.highlights?.length);
+  if (!replayDone) return <Replay highlights={view.highlights} onDone={() => setReplayDone(true)} />;
   return (
     <div className={`overlay ${won ? 'won' : 'lost'}`}>
       <div className="overlay-box">
@@ -385,6 +494,7 @@ function EndOverlay({ view }) {
             <strong>{view.stats.cardsPlayed}</strong> cartas jugadas
           </li>
         </ul>
+        <RecordBox record={view.record} />
         {view.awards?.length > 0 && <Awards awards={view.awards} players={view.players} />}
         <div className="row">
           {view.practice && <button className="btn big" onClick={startReal}>⚔️ ¡Partida de verdad!</button>}

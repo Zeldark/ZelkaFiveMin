@@ -43,8 +43,12 @@ Si los móviles no cargan la página: comprueba que están en la misma wifi (no 
    | --- | --- | --- | --- | --- |
    | 🥂 Fácil | ×1,5 | 10 % | no | |
    | 🎉 Normal | ×1 | 20 % | desde la planta 2 | |
-   | 🔥 Difícil | ×0,7 | 30 % | todas las plantas | |
-   | 💀 Hardcore | ×0,55 | 40 % | todas las plantas | jefes +1 de cada símbolo, eventos de 3,5 s |
+   | 🔥 Difícil | ×0,65 | 30 % | todas las plantas | |
+   | 💀 Hardcore | ×0,5 | 40 % | todas las plantas | jefes +1 de cada símbolo, eventos de 3,5 s |
+8. **Combos**: si dos jugadores tiran el mismo símbolo en menos de 1 segundo, cuenta uno extra (y se encadenan: x2, x3…).
+9. **Mejoras**: al acabar las plantas 1 y 2, el grupo vota en el móvil una mejora entre 3 (manos más grandes, más reloj, comodines, Confeti de reserva…). Se acumulan.
+10. **Campanadas**: al vencer al último jefe suenan 12 campanadas y cada móvil muestra una uva: hay que tocarla con cada campanada.
+11. **Récords y logros**: se guardan en el portátil (`data/records-nochevieja.json`). Botón «🏆 Récords y logros» en el lobby. Al acabar, la tele pone una repetición con los mejores momentos.
 7. **Cada partida es distinta**: los monstruos (20), los eventos (8) y el jefe de cada planta (2 posibles) se sortean. Los **⭐ élites** piden 2 símbolos más y al caer dan segundos extra. Cada jefe sale con un **poder** al azar (se regenera, coraza, grito, prisas). Algunas plantas tienen un **ambiente** al azar (niebla, suelo pegajoso, sin cobertura, música a tope, barra cerrada o happy hour).
 6. **Perdéis** si el reloj llega a 0 o el grupo se queda sin cartas. Cada planta empieza con mazos nuevos y más enemigos. Cuando se acaba tu mazo, tus cartas usadas se barajan y vuelven.
 

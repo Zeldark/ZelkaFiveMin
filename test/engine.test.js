@@ -23,6 +23,10 @@ function newGame({ heroes = { a: 'sumiller', b: 'pirotecnico' }, config } = {}) 
 function autoplay(g, api, maxSteps = 5000) {
   for (let i = 0; i < maxSteps; i++) {
     if (g.status === 'interlude') g.onAction('host', { type: 'continue' });
+    while (g.status === 'bells') {
+      api.t += 250;
+      g.tick(api.t);
+    }
     if (g.status !== 'playing') return;
     let played = false;
     for (const id of ['a', 'b']) {
@@ -286,4 +290,59 @@ test('Hardcore: jefes más duros y menos reloj que Normal', async () => {
   assert.ok(h.timeLeftMs < n.timeLeftMs);
   const sum = (g) => Object.values(g.dungeon.at(-1).needs).reduce((a, b) => a + b);
   assert.ok(sum(h) > sum(n));
+});
+
+test('combo: dos jugadores con el mismo símbolo casi a la vez', () => {
+  const { g, api } = newGame();
+  g.dungeon = [];
+  g.current = { enemy: { id: 'eX', type: 'monster', name: 'M', needs: { sword: 4 } }, have: { sword: 0, shield: 0, arrow: 0, magic: 0 }, table: [] };
+  g.players.get('a').hand.push({ id: 'k1', kind: 'symbol', symbols: ['sword'] });
+  g.players.get('b').hand.push({ id: 'k2', kind: 'symbol', symbols: ['sword'] });
+  assert.ok(g.onAction('a', { type: 'play', cardId: 'k1' }).ok);
+  api.t += 500;
+  assert.ok(g.onAction('b', { type: 'play', cardId: 'k2' }).ok);
+  assert.equal(g.current.have.sword, 3, '2 cartas + 1 de combo');
+  assert.ok(api.effects.some((e) => e.type === 'combo'));
+});
+
+test('mejoras: se vota entre plantas y se aplica la más votada', () => {
+  const { g, api } = newGame();
+  // fuerza el final de la planta 1
+  g.dungeon = [];
+  g.current = { enemy: { id: 'b1', type: 'boss', name: 'J', needs: { sword: 1 } }, have: { sword: 0, shield: 0, arrow: 0, magic: 0 }, table: [] };
+  g.players.get('a').hand.push({ id: 'w1', kind: 'wild' });
+  assert.ok(g.onAction('a', { type: 'play', cardId: 'w1' }).ok);
+  assert.equal(g.status, 'interlude');
+  const offers = g.getHostView().offers;
+  assert.equal(offers.length, 3);
+  g.onAction('a', { type: 'vote', upgrade: offers[1].id });
+  g.onAction('b', { type: 'vote', upgrade: offers[1].id });
+  g.onAction('host', { type: 'continue' });
+  assert.deepEqual(g.upgrades, [offers[1].id]);
+  api.t += 1;
+});
+
+test('campanadas: 12 uvas al ritmo y luego victoria con logro', () => {
+  const submitted = [];
+  const records = { submit: (sum) => (submitted.push(sum), { unlocked: sum.achievements, newRecord: true }) };
+  const { g, api } = newGame({ config: { records, stages: [{ name: 'P', monsters: 0, obstacles: 0, events: 0, timeMs: 60_000 }], monstersPerPlayer: 0 } });
+  g.dungeon = [];
+  g.current = { enemy: { id: 'b1', type: 'boss', name: 'J', needs: { sword: 1 } }, have: { sword: 0, shield: 0, arrow: 0, magic: 0 }, table: [] };
+  g.players.get('a').hand.push({ id: 'w1', kind: 'wild' });
+  g.onAction('a', { type: 'play', cardId: 'w1' });
+  assert.equal(g.status, 'bells');
+  let rung = 0;
+  while (g.status === 'bells') {
+    api.t += 50;
+    g.tick(api.t);
+    if (g.bells && g.bells.rung > rung) {
+      rung = g.bells.rung;
+      api.t += 200;
+      assert.ok(g.onAction('a', { type: 'grape' }).hit, `uva ${rung}`);
+    }
+  }
+  assert.equal(g.status, 'won');
+  assert.equal(g.players.get('a').stats.grapes, 12);
+  assert.ok(submitted[0].achievements.includes('uvas'));
+  assert.ok(g.getHostView().highlights.some((h) => h.kind === 'grapes'));
 });

@@ -40,6 +40,11 @@ app.get('/api/info', (_req, res) => {
     games: Object.values(serverGames).map(({ id, name, minPlayers, maxPlayers }) => ({ id, name, minPlayers, maxPlayers })),
   });
 });
+app.get('/api/records/:gameId', (req, res) => {
+  const game = serverGames[req.params.gameId];
+  if (!game?.getRecords) return res.status(404).json({ error: 'Sin récords' });
+  res.json(game.getRecords());
+});
 app.get('/healthz', (_req, res) => res.send('ok'));
 
 if (existsSync(dist)) {
