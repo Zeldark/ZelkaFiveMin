@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useEffectListener } from '../../../hub/client/useHub.js';
 import { vibrate } from '../../../hub/client/device.js';
 import { Sprite } from '../../../hub/client/Sprite.jsx';
+import { TutorialButton } from './Tutorial.jsx';
 import { AbilityIcon, CardFace, DeckIcon, EventCountdown, Requirement, Timer } from './components.jsx';
 
 export function PlayerView({ hub, view, me }) {
@@ -57,6 +58,7 @@ export function PlayerView({ hub, view, me }) {
     const mine = view.picks[me.id];
     return (
       <div className="screen hero-pick">
+        <TutorialButton className="help-btn" label="❓" compact />
         <h2>Elige tu héroe</h2>
         {view.heroes.map((h) => (
           <button key={h.id} className={`hero-option ${mine === h.id ? 'selected' : ''}`} onClick={() => send({ type: 'pickHero', heroId: h.id }, h.id)}>
@@ -80,6 +82,17 @@ export function PlayerView({ hub, view, me }) {
   const playing = view.status === 'playing';
   const ability = view.hero?.ability;
   const cd = view.abilityCooldownMs;
+  const isEvent = enemy?.type === 'event';
+  const hasConfeti = view.hand.some((c) => c.action === 'confeti');
+  const hint = !playing || view.paused
+    ? null
+    : isEvent
+      ? hasConfeti
+        ? '¡Juega tu Confeti 🎊 ya para anular el evento!'
+        : 'Evento ⚡: si alguien tiene Confeti 🎊, ¡que lo juegue!'
+      : view.hand.length > 0 && !view.hand.some((c) => c.useful)
+        ? 'Ninguna carta sirve: tira una con 🗑️ para robar otra'
+        : null;
 
   return (
     <div className={`nv-player ${enemy?.type === 'event' ? 'under-event' : ''} ${flash ? `flash-${flash}` : ''}`}>
@@ -103,6 +116,7 @@ export function PlayerView({ hub, view, me }) {
         )}
       </header>
 
+      {hint && <div className="nv-hint">{hint}</div>}
       <main className="hand">
         {view.hand.map((card) => (
           <div key={card.id} className={`hand-card ${card.useful ? 'useful' : 'useless'} ${pending === card.id ? 'pending' : ''}`}>
@@ -126,6 +140,7 @@ export function PlayerView({ hub, view, me }) {
             <span className="small">{cd > 0 ? ` · ${Math.ceil(cd / 1000)} s` : ''}</span>
           </button>
         )}
+        <TutorialButton className="help-btn inline" label="❓" compact />
         <span className="muted small">
           <Sprite className="hero-mini" art={view.hero?.art} fallback={view.hero?.emoji} /> <DeckIcon /> {view.deckCount}
         </span>

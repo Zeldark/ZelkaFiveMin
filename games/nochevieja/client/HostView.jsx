@@ -6,6 +6,7 @@ import { Confetti, useFloaters } from './fx.jsx';
 import { Sprite, artUrl } from '../../../hub/client/Sprite.jsx';
 import { Avatar } from '../../../hub/client/Avatar.jsx';
 import { useMusic } from '../../../hub/client/music.js';
+import { TutorialButton } from './Tutorial.jsx';
 
 const hostAction = (a) => emitAck('game:action', a);
 
@@ -233,6 +234,7 @@ function PauseMenu({ onClose }) {
         ) : (
           <>
             <button className="btn big" onClick={onClose}>▶ Seguir jugando</button>
+            <TutorialButton className="btn big secondary" />
             <button className="btn big secondary" onClick={() => setConfirm('host:start')}>🔄 Reiniciar partida</button>
             <button className="btn big secondary" onClick={() => setConfirm('host:lobby')}>🏠 Volver al lobby</button>
           </>
@@ -267,6 +269,7 @@ function HeroSelect({ room, view }) {
         ))}
       </div>
       <p className="muted">{waiting.length ? `Esperando a: ${waiting.map((p) => p.name).join(', ')}` : '¡Todos listos!'}</p>
+      <TutorialButton className="btn secondary center-self" label="📖 Cómo se juega (para los nuevos)" />
       <button className="btn big center-self" onClick={() => hostAction({ type: 'begin' })}>
         {waiting.length ? 'Empezar (héroe al azar para el resto)' : '¡A la mazmorra!'}
       </button>

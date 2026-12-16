@@ -45,6 +45,8 @@ El juego se adapta al grupo: con más jugadores hay más enemigos (y algo más d
 
 Consejos para la fiesta:
 
+- **Tutorial**: botón «📖 Cómo se juega» en el lobby de la tele, en la elección de héroes y en el menú de pausa. Cada móvil tiene «Aprende a jugar» en la sala de espera y un botón ❓ durante la partida. El móvil también da pistas en vivo (jugar Confeti en un evento, tirar cartas que no sirven).
+
 - El sonido sale por la pantalla grande (botón 🔊 abajo a la izquierda para silenciar). Los móviles vibran con los eventos y golpes importantes (en iPhone, Safari no permite vibrar).
 - Mientras se juega, los móviles intentan mantener la pantalla encendida.
 

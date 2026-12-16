@@ -219,3 +219,34 @@
 .menu-btn { position: fixed; bottom: 16px; left: 76px; height: 48px; z-index: 45; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 8px 18px; font-weight: 800; font-size: 1rem; cursor: pointer; opacity: 0.8; }
 .menu-btn:hover { opacity: 1; }
 .pause-menu { z-index: 55; }
+
+/* ===== Tutorial ===== */
+.tutorial { z-index: 70; }
+.tut-box { position: relative; max-width: 980px; max-height: 94vh; overflow-y: auto; gap: 12px; text-align: left; align-items: stretch; }
+.tut-title { text-align: center; font-size: clamp(1.6rem, 3.4vw, 2.6rem); margin: 0; color: var(--gold); }
+.tut-box > .muted { text-align: center; margin: 0; }
+.tut-close { position: absolute; top: 12px; right: 14px; background: none; border: 0; color: var(--muted); font-size: 1.4rem; cursor: pointer; }
+.tut-pics { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.tut-pic { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 3.4rem; line-height: 1; }
+.tut-pic img { width: 96px; height: 96px; object-fit: contain; image-rendering: pixelated; }
+.tut-pic figcaption { font-size: 0.85rem; color: var(--muted); }
+.tut-body { font-size: clamp(1.05rem, 1.9vw, 1.45rem); line-height: 1.45; }
+.tut-body ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.tut-body p { margin: 0 0 8px; }
+.tut-heroes { font-size: 0.8em; gap: 3px !important; list-style: none; padding-left: 0 !important; }
+.tut-heroes img { width: 1.3em; height: 1.3em; vertical-align: middle; }
+.tut-dots { display: flex; justify-content: center; gap: 8px; }
+.tut-dots button { width: 12px; height: 12px; border-radius: 50%; border: 0; background: var(--line); cursor: pointer; padding: 0; }
+.tut-dots button.on { background: var(--gold); }
+.tut-nav { display: flex; justify-content: space-between; gap: 12px; }
+.tut-nav .btn { flex: 1; }
+.tutorial.compact { padding: 8px; }
+.tutorial.compact .tut-box { padding: 18px 16px; border-radius: 20px; }
+.tutorial.compact .tut-pic img { width: 56px; height: 56px; }
+.tutorial.compact .tut-pic { font-size: 2.2rem; }
+.tutorial.compact .tut-pics { gap: 8px; }
+.tutorial.compact .tut-body { font-size: 1rem; }
+.tutorial.compact .tut-title { font-size: 1.4rem; }
+.help-btn { position: fixed; top: 10px; right: 10px; z-index: 35; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 1.2rem; font-weight: 800; cursor: pointer; padding: 0; }
+.nv-hint { margin: 4px 10px 0; padding: 8px 12px; border-radius: 12px; background: #ffd86b22; border: 1px solid #ffd86b66; font-size: 0.95rem; text-align: center; animation: fade 0.3s; }
+.help-btn.inline { position: static; flex: none; }
