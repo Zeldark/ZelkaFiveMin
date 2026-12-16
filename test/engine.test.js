@@ -206,3 +206,39 @@ test('pausa: el reloj se para y no se puede jugar', () => {
   g.tick(api.t);
   assert.equal(g.timeLeftMs, before - 1000);
 });
+
+test('práctica: no se pierde por tiempo y se gana al vencer al jefe', async () => {
+  const { default: plugin } = await import('../games/nochevieja/server/index.js');
+  const api = fakeApi();
+  const g = plugin.createGame({ players: PLAYERS, api, options: { mode: 'practica' } });
+  g.onAction('host', { type: 'begin' });
+  assert.equal(g.getHostView().practice, true);
+  api.t += 10 * 60_000;
+  g.tick(api.t);
+  assert.equal(g.status, 'playing');
+  assert.equal(g.timeLeftMs, 30_000);
+  autoplay(g, api);
+  assert.equal(g.status, 'won');
+});
+
+test('premios: cada jugador recibe uno al acabar', () => {
+  const { g, api } = newGame();
+  autoplay(g, api);
+  const awards = g.getHostView().awards;
+  assert.ok(['won', 'lost'].includes(g.status));
+  assert.deepEqual(awards.map((a) => a.playerId).sort(), ['a', 'b']);
+  assert.ok(awards.every((a) => a.title && a.text));
+});
+
+test('pedir símbolos: solo los que faltan y con pausa entre peticiones', () => {
+  const { g, api } = newGame();
+  const need = Object.keys(g.missing())[0];
+  const other = ['sword', 'shield', 'arrow', 'magic'].find((s) => !g.missing()[s]);
+  if (other) assert.equal(g.onAction('a', { type: 'request', symbol: other }).ok, false);
+  assert.ok(g.onAction('a', { type: 'request', symbol: need }).ok);
+  assert.equal(g.onAction('a', { type: 'request', symbol: need }).ok, false);
+  assert.equal(g.getPlayerView('b').requests[0].symbol, need);
+  api.t += 7000;
+  g.tick(api.t);
+  assert.equal(g.getPlayerView('b').requests.length, 0);
+});

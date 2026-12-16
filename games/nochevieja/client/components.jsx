@@ -53,6 +53,17 @@ export function Requirement({ needs = {}, have = {} }) {
   );
 }
 
+/** Icono de un símbolo o del Confeti, para las peticiones. */
+export function AskIcon({ symbol }) {
+  if (symbol === 'confeti') return <Sprite art="acciones/action-confeti.png" fallback="🎊" />;
+  const s = SYMBOLS[symbol];
+  return s ? <Sprite art={s.art} fallback={s.emoji} /> : null;
+}
+
+/** ¿Esta carta sirve para lo que se pide? */
+export const cardMatches = (card, symbol) =>
+  symbol === 'confeti' ? card.action === 'confeti' : card.kind === 'wild' || (card.kind === 'symbol' && card.symbols.includes(symbol));
+
 export function cardLook(card) {
   if (card.kind === 'wild') return { emoji: WILD.emoji, arts: [WILD.art], name: WILD.name, color: WILD.color };
   if (card.kind === 'symbol') {

@@ -132,6 +132,7 @@ export const STEPS = [
     body: (
       <ul>
         <li><strong>¡Hablad!</strong> «Me faltan flechas», «tengo escudo», «¿quién tiene Confeti?».</li>
+        <li>¿Mucho ruido? Usa los botones <strong>«Pedir»</strong> del móvil: a quien tenga ese símbolo le vibra el móvil y se le iluminan las cartas.</li>
         <li>No esperéis a nadie: si tu carta sirve, <strong>tírala ya</strong>.</li>
         <li>Mirad la pantalla grande: ahí se ve qué falta y quién ha jugado.</li>
         <li>Si alguien se lía, en su móvil tiene el botón <strong>❓</strong> para ver esto otra vez.</li>

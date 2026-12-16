@@ -11,9 +11,33 @@ export const DEFAULT_CONFIG = {
   playerTime: PLAYER_TIME,
   eventCountdownMs: EVENT_COUNTDOWN_MS,
   timeMultiplier: 1,
+  practice: false, // en práctica no se pierde
+  bosses: BOSSES,
 };
 
+const REQUEST_MS = 6000;
+
 const MAX_LOG = 40;
+
+const newStats = () => ({ played: 0, symbols: 0, kills: 0, bossKills: 0, cancels: 0, firsts: 0, discards: 0, abilities: 0, party: 0, requests: 0 });
+
+// Premios del final, por orden de importancia. Cada jugador recibe uno como mucho.
+const AWARDS = [
+  { stat: 'symbols', emoji: '👑', title: 'MVP de la Nochevieja', text: (n) => `${n} símbolos aportados` },
+  { stat: 'bossKills', emoji: '🐉', title: 'Matajefes', text: (n) => `Remató ${n} ${n === 1 ? 'jefe' : 'jefes'}` },
+  { stat: 'cancels', emoji: '🎊', title: 'Lluvia de Confeti', text: (n) => `Anuló ${n} ${n === 1 ? 'evento' : 'eventos'}` },
+  { stat: 'kills', emoji: '🗡️', title: 'Golpe de gracia', text: (n) => `Remató ${n} enemigos` },
+  { stat: 'firsts', emoji: '⚡', title: 'Manos rápidas', text: (n) => `Primero en atacar ${n} veces` },
+  { stat: 'party', emoji: '🥂', title: 'Alma de la fiesta', text: (n) => `${n} brindis y uvas` },
+  { stat: 'abilities', emoji: '✨', title: 'Superpoderes', text: (n) => `Usó su habilidad ${n} veces` },
+  { stat: 'discards', emoji: '🗑️', title: 'Reciclaje de oro', text: (n) => `Tiró ${n} cartas a la basura` },
+  { stat: 'requests', emoji: '📣', title: 'Megáfono', text: (n) => `Pidió ayuda ${n} veces` },
+];
+const FALLBACK_AWARDS = [
+  { emoji: '💖', title: 'Corazón del grupo', text: (n) => `${n} cartas jugadas con cariño` },
+  { emoji: '🍾', title: 'Invitación VIP', text: (n) => `${n} cartas jugadas` },
+  { emoji: '🎈', title: 'Espíritu festivo', text: (n) => `${n} cartas jugadas` },
+];
 
 export function shuffle(arr, random = Math.random) {
   const a = [...arr];
@@ -36,13 +60,14 @@ export class NocheviejaGame {
     this.log = [];
     this.players = new Map();
     this.order = players.map((p) => p.id);
-    for (const p of players) this.players.set(p.id, { id: p.id, name: p.name, avatar: p.avatar, heroId: null, deck: [], hand: [], discard: [], cooldownUntil: 0 });
+    for (const p of players) this.players.set(p.id, { id: p.id, name: p.name, avatar: p.avatar, heroId: null, deck: [], hand: [], discard: [], cooldownUntil: 0, stats: newStats(), lastRequestAt: 0 });
     this.status = 'heroes';
     this.stageIndex = -1;
     this.stats = { defeated: 0, eventsCancelled: 0, cardsPlayed: 0 };
     this.timeLeftMs = 0;
     this.lastTick = api.now();
     this.current = null;
+    this.requests = [];
   }
 
   get handSize() {
@@ -116,7 +141,7 @@ export class NocheviejaGame {
     const events = pick(EVENTS, stage.events).map((e) => ({ ...e, eventId: e.id, type: 'event' }));
     // el primer enemigo nunca es un evento
     const rest = shuffle([...monsters.slice(1), ...obstacles, ...events], this.random);
-    const boss = { ...BOSSES[index % BOSSES.length], type: 'boss' };
+    const boss = { ...this.config.bosses[index % this.config.bosses.length], type: 'boss' };
     boss.needs = this.#scaleBoss(boss.needs, n);
     this.dungeon = [monsters[0], ...rest, boss].map((e) => ({ ...e, id: this.#id('e') }));
     this.totalEnemies = this.dungeon.length;
@@ -268,6 +293,8 @@ export class NocheviejaGame {
     if (this.status !== 'playing') return { ok: false, error: 'Espera a la pantalla grande' };
     if (this.paused) return { ok: false, error: 'Partida en pausa' };
     switch (action.type) {
+      case 'request':
+        return this.#request(player, action.symbol);
       case 'play':
         return this.#play(player, action.cardId);
       case 'discard':
@@ -296,17 +323,20 @@ export class NocheviejaGame {
       if (this.isEvent()) return { ok: false, error: 'Solo el Confeti 🎊 sirve contra un evento', code: 'not-needed' };
       return { ok: false, error: 'Esa carta no hace falta ahora', code: 'not-needed' };
     }
+    if (!this.isEvent() && !this.current.table.length) player.stats.firsts++;
     this.#take(player, cardId);
     this.stats.cardsPlayed++;
+    player.stats.played++;
 
     if (card.kind === 'action') {
       this.#playAction(player, card);
     } else {
       for (const s of adds) this.current.have[s]++;
+      player.stats.symbols += adds.length;
       if (player.doubleNext) {
         // Doble o nada: cada símbolo aportado cuenta otra vez si aún hace falta
         player.doubleNext = false;
-        for (const s of adds) if (this.missing()[s] > 0) this.current.have[s]++;
+        for (const s of adds) if (this.missing()[s] > 0) { this.current.have[s]++; player.stats.symbols++; }
       }
       this.current.table.push({ card, by: player.id });
       this.api.emit('played', { by: player.id, card, adds });
@@ -320,6 +350,7 @@ export class NocheviejaGame {
 
   #playAction(player, card) {
     const a = ACTIONS[card.action];
+    if (card.action !== 'confeti') player.stats.party++;
     if (card.action === 'brindis') {
       for (const p of this.players.values()) this.#draw(p, 2);
       this.#log(`${a.emoji} ${player.name} propone un brindis: ¡todos roban 2!`, 'action');
@@ -336,6 +367,7 @@ export class NocheviejaGame {
   #cancelEvent(player, emoji) {
     const { enemy } = this.current;
     this.stats.eventsCancelled++;
+    player.stats.cancels++;
     this.#log(`${emoji} ${player.name} anula «${enemy.name}»`, 'cancel');
     this.api.emit('event-cancelled', { by: player.id, enemy: { name: enemy.name } });
     this.#reveal();
@@ -343,6 +375,7 @@ export class NocheviejaGame {
 
   #discard(player, cardId) {
     if (!this.#take(player, cardId)) return { ok: false, error: 'Esa carta ya no está en tu mano' };
+    player.stats.discards++;
     this.#refill(player);
     this.#checkOutOfCards();
     return { ok: true };
@@ -393,6 +426,7 @@ export class NocheviejaGame {
       case 'desviar':
         if (this.isEvent()) {
           player.cooldownUntil = now + ab.cooldownMs;
+          player.stats.abilities++;
           this.#cancelEvent(player, ab.emoji);
           this.api.emit('ability', { by: player.id, ability: ab.id });
           return { ok: true };
@@ -405,6 +439,7 @@ export class NocheviejaGame {
         return { ok: false };
     }
     player.cooldownUntil = now + ab.cooldownMs;
+    player.stats.abilities++;
     this.#log(`${ab.emoji} ${player.name} usa ${ab.name}: ${text}`, 'ability');
     this.api.emit('ability', { by: player.id, ability: ab.id });
     if (ab.id === 'petardo') this.#defeatCurrent(player);
@@ -416,6 +451,7 @@ export class NocheviejaGame {
   #defeatCurrent(finisher) {
     const { enemy } = this.current;
     this.stats.defeated++;
+    if (finisher) finisher.stats[enemy.type === 'boss' ? 'bossKills' : 'kills']++;
     this.defeatedInStage++;
     this.lastDefeated = { name: enemy.name, emoji: enemy.emoji, by: finisher?.id, at: this.api.now() };
     this.#log(`${finisher?.avatar ?? ''} ${finisher?.name ?? 'El grupo'} derrota a ${enemy.emoji} ${enemy.name}`, enemy.type === 'boss' ? 'boss-defeat' : 'defeat');
@@ -464,20 +500,69 @@ export class NocheviejaGame {
     this.#log(`${enemy.emoji} ${enemy.name}: ${enemy.text}`, 'event-hit');
     this.api.emit('event-applied', { enemy: { name: enemy.name, emoji: enemy.emoji, text: enemy.text } });
     this.#reveal();
-    if (this.timeLeftMs === 0) this.#finish('lost', 'Se acabó el tiempo');
+    if (this.timeLeftMs === 0) this.#outOfTime();
     this.#checkOutOfCards();
   }
 
   #checkOutOfCards() {
     if (this.status !== 'playing' || !this.current || this.isEvent()) return;
     const anyCards = [...this.players.values()].some((p) => p.hand.length || p.deck.length || p.discard.length);
-    if (!anyCards) this.#finish('lost', 'Os habéis quedado sin cartas');
+    if (!anyCards) {
+      if (!this.config.practice) return this.#finish('lost', 'Os habéis quedado sin cartas');
+      for (const p of this.players.values()) {
+        p.deck = this.#buildDeck(HEROES[p.heroId]);
+        this.#refill(p);
+      }
+      this.#log('🎓 Práctica: os quedasteis sin cartas, mazos nuevos', 'info');
+    }
+  }
+
+  #outOfTime() {
+    if (!this.config.practice) return this.#finish('lost', 'Se acabó el tiempo');
+    this.timeLeftMs = 30_000;
+    this.#log('🎓 Práctica: se acabó el tiempo, os regalo 30 s', 'info');
+    this.api.emit('time-warning', {});
+  }
+
+  // ======================= Pedir símbolos =======================
+  #request(player, symbol) {
+    const valid = this.isEvent() ? symbol === 'confeti' : Boolean(this.missing()[symbol]);
+    if (!valid) return { ok: false, error: this.isEvent() ? 'Ahora solo sirve el Confeti' : 'Ese símbolo ya no hace falta' };
+    const now = this.api.now();
+    if (now - player.lastRequestAt < 2500) return { ok: false, error: 'Espera un momento' };
+    player.lastRequestAt = now;
+    player.stats.requests++;
+    this.requests = this.requests.filter((r) => now - r.at < REQUEST_MS && r.by !== player.id);
+    this.requests.push({ by: player.id, symbol, at: now });
+    this.api.emit('request', { by: player.id, symbol });
+    return { ok: true };
+  }
+
+  // ======================= Premios =======================
+  #awards() {
+    const ps = this.order.map((id) => this.players.get(id)).filter(Boolean);
+    const out = [];
+    const given = new Set();
+    for (const a of AWARDS) {
+      const best = ps
+        .filter((p) => !given.has(p.id) && p.stats[a.stat] > 0)
+        .sort((x, y) => y.stats[a.stat] - x.stats[a.stat])[0];
+      if (!best) continue;
+      given.add(best.id);
+      out.push({ playerId: best.id, emoji: a.emoji, title: a.title, text: a.text(best.stats[a.stat]) });
+    }
+    ps.filter((p) => !given.has(p.id)).forEach((p, i) => {
+      const f = FALLBACK_AWARDS[i % FALLBACK_AWARDS.length];
+      out.push({ playerId: p.id, emoji: f.emoji, title: f.title, text: f.text(p.stats.played) });
+    });
+    return out;
   }
 
   #finish(result, reason) {
     if (this.status === 'won' || this.status === 'lost') return;
     this.status = result;
-    this.reason = reason ?? '¡Habéis vencido al Último Segundo del Año! Feliz año nuevo 🥂';
+    this.awards = this.#awards();
+    this.reason = reason ?? (this.config.practice ? 'Ya sabéis jugar: ahora, la partida de verdad' : '¡Habéis vencido al Último Segundo del Año! Feliz año nuevo 🥂');
     this.#log(result === 'won' ? '🎉 ¡Victoria!' : `💀 Derrota: ${this.reason}`, result);
     this.api.emit(result === 'won' ? 'victory' : 'defeat-game', { reason: this.reason });
   }
@@ -498,7 +583,7 @@ export class NocheviejaGame {
     this.timeLeftMs = Math.max(0, this.timeLeftMs - (dt - frozenPart));
     if (before > 30_000 && this.timeLeftMs <= 30_000) this.api.emit('time-warning', {});
     if (this.isEvent() && now >= this.current.endsAt) this.#applyEvent();
-    if (this.timeLeftMs === 0) this.#finish('lost', 'Se acabó el tiempo');
+    if (this.timeLeftMs === 0) this.#outOfTime();
     return true;
   }
 
@@ -523,6 +608,9 @@ export class NocheviejaGame {
     const now = this.api.now();
     return {
       status: this.status,
+      practice: Boolean(this.config.practice),
+      awards: this.awards ?? null,
+      requests: this.requests.filter((r) => now - r.at < REQUEST_MS),
       paused: Boolean(this.paused),
       reason: this.reason ?? null,
       stage: stage ? { index: this.stageIndex, name: stage.name, bg: stage.bg, total: this.config.stages.length } : null,
@@ -563,6 +651,7 @@ export class NocheviejaGame {
       hand: p.hand.map((c) => ({ ...c, ...(c.kind === 'action' ? ACTIONS[c.action] : {}), useful: this.contribution(c).length > 0 })),
       deckCount: p.deck.length,
       handSize: this.handSize,
+      names: Object.fromEntries([...this.players.values()].map((x) => [x.id, x.name])),
     };
   }
 }

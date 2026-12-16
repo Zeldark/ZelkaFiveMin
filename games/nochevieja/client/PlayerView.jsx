@@ -3,13 +3,15 @@ import { useEffectListener } from '../../../hub/client/useHub.js';
 import { vibrate } from '../../../hub/client/device.js';
 import { Sprite } from '../../../hub/client/Sprite.jsx';
 import { TutorialButton } from './Tutorial.jsx';
-import { AbilityIcon, CardFace, DeckIcon, EventCountdown, Requirement, Timer } from './components.jsx';
+import { AbilityIcon, CardFace, DeckIcon, EventCountdown, Requirement, AskIcon, Timer, cardMatches } from './components.jsx';
 
 export function PlayerView({ hub, view, me }) {
   const [toast, setToast] = useState(null);
   const [pending, setPending] = useState(null);
   const toastTimer = useRef();
   const [flash, setFlash] = useState(null);
+  const viewRef = useRef(view);
+  viewRef.current = view;
 
   useEffectListener(hub, (e) => {
     const mine = e.by === me.id;
@@ -25,6 +27,11 @@ export function PlayerView({ hub, view, me }) {
       victory: [100, 50, 100, 50, 100, 50, 500],
       'defeat-game': [700],
     }[e.type];
+    if (e.type === 'request' && e.by !== me.id) {
+      const v = viewRef.current;
+      if (v?.hand?.some((c) => cardMatches(c, e.symbol))) vibrate([60, 60, 60]);
+      return;
+    }
     if (pattern) vibrate(pattern);
     if (e.type === 'event' || e.type === 'event-applied' || e.type === 'defeat-game') setFlash('bad');
     else if (e.type === 'defeated' || e.type === 'boss-defeated' || e.type === 'event-cancelled') setFlash('good');
@@ -79,20 +86,31 @@ export function PlayerView({ hub, view, me }) {
   }
 
   const { enemy } = view;
+  const myAward = view.awards?.find((a) => a.playerId === me.id);
   const playing = view.status === 'playing';
   const ability = view.hero?.ability;
   const cd = view.abilityCooldownMs;
   const isEvent = enemy?.type === 'event';
   const hasConfeti = view.hand.some((c) => c.action === 'confeti');
+  const asks = (view.requests ?? []).filter((r) => r.by !== me.id && view.hand.some((c) => cardMatches(c, r.symbol)));
+  const asked = new Set(asks.map((r) => r.symbol));
+  const nameOf = (id) => view.names?.[id] ?? 'Alguien';
+  const askable = isEvent ? ['confeti'] : Object.entries(enemy?.needs ?? {}).filter(([s, n]) => (enemy.have?.[s] ?? 0) < n).map(([s]) => s);
   const hint = !playing || view.paused
     ? null
-    : isEvent
-      ? hasConfeti
-        ? '¡Juega tu Confeti 🎊 ya para anular el evento!'
-        : 'Evento ⚡: si alguien tiene Confeti 🎊, ¡que lo juegue!'
-      : view.hand.length > 0 && !view.hand.some((c) => c.useful)
-        ? 'Ninguna carta sirve: tira una con 🗑️ para robar otra'
-        : null;
+    : asks.length
+      ? (
+          <>
+            📣 {nameOf(asks[0].by)} pide <AskIcon symbol={asks[0].symbol} />: ¡tú lo tienes!
+          </>
+        )
+    : isEvent && hasConfeti
+      ? '¡Juega tu Confeti 🎊 ya para anular el evento!'
+      : isEvent
+        ? 'Evento ⚡: si alguien tiene Confeti 🎊, ¡que lo juegue!'
+        : view.hand.length > 0 && !view.hand.some((c) => c.useful)
+          ? 'Ninguna carta sirve: tira una con 🗑️ para robar otra'
+          : null;
 
   return (
     <div className={`nv-player ${enemy?.type === 'event' ? 'under-event' : ''} ${flash ? `flash-${flash}` : ''}`}>
@@ -116,10 +134,20 @@ export function PlayerView({ hub, view, me }) {
         )}
       </header>
 
-      {hint && <div className="nv-hint">{hint}</div>}
+      {hint && <div className={`nv-hint ${asks.length ? 'ask' : ''}`}>{hint}</div>}
+      {playing && !view.paused && askable.length > 0 && (
+        <div className="ask-row">
+          <span className="small muted">Pedir:</span>
+          {askable.map((s) => (
+            <button key={s} className="ask-btn" onClick={() => send({ type: 'request', symbol: s }, `ask-${s}`).then((r) => r?.ok && say('📣 Pedido'))}>
+              <AskIcon symbol={s} />
+            </button>
+          ))}
+        </div>
+      )}
       <main className="hand">
         {view.hand.map((card) => (
-          <div key={card.id} className={`hand-card ${card.useful ? 'useful' : 'useless'} ${pending === card.id ? 'pending' : ''}`}>
+          <div key={card.id} className={`hand-card ${card.useful ? 'useful' : 'useless'} ${pending === card.id ? 'pending' : ''} ${card.useful && [...asked].some((s) => cardMatches(card, s)) ? 'asked' : ''}`}>
             <button className="play" onClick={() => send({ type: 'play', cardId: card.id }, card.id)} disabled={!playing}>
               <CardFace card={card} />
             </button>
@@ -169,8 +197,15 @@ export function PlayerView({ hub, view, me }) {
         <div className={`overlay ${view.status}`}>
           <div className="overlay-box">
             <p className="big-emoji">{view.status === 'won' ? '🎆' : '💀'}</p>
-            <h2>{view.status === 'won' ? '¡Feliz Año Nuevo!' : 'Derrota'}</h2>
+            <h2>{view.status === 'won' ? (view.practice ? '¡Práctica superada!' : '¡Feliz Año Nuevo!') : 'Derrota'}</h2>
             <p className="muted">{view.reason}</p>
+            {myAward && (
+              <div className="my-award">
+                <span className="award-emoji">{myAward.emoji}</span>
+                <strong>{myAward.title}</strong>
+                <span className="small">{myAward.text}</span>
+              </div>
+            )}
             <p className="muted">Mira la pantalla grande</p>
           </div>
         </div>

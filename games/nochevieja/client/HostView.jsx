@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { emitAck, useEffectListener } from '../../../hub/client/useHub.js';
+import { emitAck, storage, useEffectListener } from '../../../hub/client/useHub.js';
 import { sfx } from '../../../hub/client/sfx.js';
-import { AbilityIcon, CardFace, DeckIcon, EventCountdown, Requirement, Timer } from './components.jsx';
+import { AbilityIcon, CardFace, DeckIcon, EventCountdown, Requirement, AskIcon, Timer } from './components.jsx';
 import { Confetti, useFloaters } from './fx.jsx';
 import { Sprite, artUrl } from '../../../hub/client/Sprite.jsx';
 import { Avatar } from '../../../hub/client/Avatar.jsx';
@@ -27,6 +27,7 @@ const SOUND_FOR = {
   'time-warning': 'warning',
   victory: 'victory',
   'defeat-game': 'lose',
+  request: 'click',
 };
 
 export function HostView({ hub, room, view }) {
@@ -65,6 +66,9 @@ export function HostView({ hub, room, view }) {
         float({ art: hero && `habilidades/ability-${hero.ability.id}.png`, emoji: hero?.ability.emoji, text: `${who?.name ?? ''}: ${hero?.ability.name}` });
         break;
       }
+      case 'request':
+        float({ emoji: '📣', text: `${who?.name ?? ''} pide ${e.symbol === 'confeti' ? 'Confeti 🎊' : ''}`, kind: 'request', symbol: e.symbol }, 1600);
+        break;
       case 'boss':
         setFlash('boss');
         break;
@@ -124,7 +128,7 @@ export function HostView({ hub, room, view }) {
       <Confetti burst={burst} continuous={view.status === 'won'} />
       <header className="nv-top">
         <div className="nv-progress">
-          <div className="stage-name">{view.stage?.name}</div>
+          <div className="stage-name">{view.practice && <span className="practice-tag">🎓 PRÁCTICA</span>} {view.stage?.name}</div>
           <span className="muted">
             Carta {Math.min(view.defeatedInStage + 1, view.totalEnemies)} de {view.totalEnemies} · quedan {view.remaining}
           </span>
@@ -172,6 +176,7 @@ export function HostView({ hub, room, view }) {
           <h3>Equipo</h3>
           <ul className="player-list">
             {view.players.map((p) => {
+              const req = view.requests?.find((r) => r.by === p.id);
               const online = room.players.find((r) => r.id === p.id)?.connected !== false;
               const hero = heroOf(p.heroId);
               return (
@@ -182,6 +187,11 @@ export function HostView({ hub, room, view }) {
                     </span>
                     <span>
                       <span className="name">{p.name}</span>
+                      {req && (
+                        <span className="req-badge">
+                          📣 <AskIcon symbol={req.symbol} />
+                        </span>
+                      )}
                       <span className="tiny block">
                         {hero?.emoji} {hero?.name}
                       </span>
@@ -293,13 +303,44 @@ function Interlude({ view }) {
   );
 }
 
+function startReal() {
+  const options = { ...(storage.get('options') ?? {}), mode: 'normal' };
+  storage.set('options', options);
+  emitAck('host:start', options);
+}
+
+function Awards({ awards, players }) {
+  const byId = Object.fromEntries(players.map((p) => [p.id, p]));
+  return (
+    <ul className="awards">
+      {awards.map((a, i) => {
+        const p = byId[a.playerId];
+        if (!p) return null;
+        return (
+          <li key={a.playerId} style={{ animationDelay: `${0.4 + i * 0.35}s` }}>
+            <span className="award-emoji">{a.emoji}</span>
+            <span className="avatar">
+              <Avatar emoji={p.avatar} />
+            </span>
+            <span>
+              <strong className="block">{a.title}</strong>
+              <span className="block">{p.name}</span>
+              <span className="tiny block">{a.text}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function EndOverlay({ view }) {
   const won = view.status === 'won';
   return (
     <div className={`overlay ${won ? 'won' : 'lost'}`}>
       <div className="overlay-box">
         <Sprite className="big-emoji end-art" art={won ? 'pantallas/victory.jpg' : 'pantallas/defeat.jpg'} fallback={won ? '🎆' : '💀'} />
-        <h1 className="title">{won ? '¡Feliz Año Nuevo!' : 'Derrota'}</h1>
+        <h1 className="title">{won ? (view.practice ? '¡Práctica superada!' : '¡Feliz Año Nuevo!') : 'Derrota'}</h1>
         <p className="tagline">{view.reason}</p>
         <ul className="stats">
           <li>
@@ -315,8 +356,10 @@ function EndOverlay({ view }) {
             <strong>{view.stats.cardsPlayed}</strong> cartas jugadas
           </li>
         </ul>
+        {view.awards?.length > 0 && <Awards awards={view.awards} players={view.players} />}
         <div className="row">
-          <button className="btn big" onClick={() => emitAck('host:start')}>Jugar otra vez</button>
+          {view.practice && <button className="btn big" onClick={startReal}>⚔️ ¡Partida de verdad!</button>}
+          <button className={`btn big ${view.practice ? 'secondary' : ''}`} onClick={() => emitAck('host:start')}>{view.practice ? 'Repetir práctica' : 'Jugar otra vez'}</button>
           <button className="btn big secondary" onClick={() => emitAck('host:lobby')}>Volver al lobby</button>
         </div>
       </div>

@@ -6,8 +6,22 @@ const LEVELS = [
 
 export function LobbyOptions({ options, setOptions }) {
   const current = options.difficulty ?? 'normal';
+  const practice = options.mode === 'practica';
   return (
     <div className="lobby-options">
+      <span className="muted small">Modo</span>
+      <div className="segmented" role="radiogroup">
+        <button role="radio" aria-checked={practice} className={practice ? 'on' : ''} onClick={() => setOptions({ ...options, mode: 'practica' })}>
+          🎓 Práctica
+        </button>
+        <button role="radio" aria-checked={!practice} className={!practice ? 'on' : ''} onClick={() => setOptions({ ...options, mode: 'normal' })}>
+          ⚔️ Partida
+        </button>
+      </div>
+      {practice ? (
+        <span className="tiny">Una planta corta para aprender. No se puede perder.</span>
+      ) : (
+        <>
       <span className="muted small">Dificultad</span>
       <div className="segmented" role="radiogroup">
         {LEVELS.map((l) => (
@@ -17,6 +31,8 @@ export function LobbyOptions({ options, setOptions }) {
         ))}
       </div>
       <span className="tiny">{LEVELS.find((l) => l.id === current).hint}</span>
+        </>
+      )}
     </div>
   );
 }
