@@ -127,6 +127,22 @@ export const STEPS = [
     ),
   },
   {
+    title: 'Cada partida es distinta',
+    pics: [
+      { art: null, emoji: '⭐', label: 'Élite' },
+      { art: null, emoji: '💚', label: 'Poder de jefe' },
+      { art: null, emoji: '🌫️', label: 'Ambiente' },
+    ],
+    body: (
+      <ul>
+        <li>Los enemigos, los jefes y los eventos <strong>se sortean</strong> en cada partida.</li>
+        <li><strong>⭐ Élite</strong>: monstruos más duros. Al caer, <strong>dan segundos</strong> extra.</li>
+        <li>Cada jefe tiene un <strong>poder</strong> distinto: se regenera, tiene coraza, grita, os mete prisa…</li>
+        <li>Algunas plantas tienen un <strong>ambiente</strong> (casi siempre malo): niebla, sin cobertura, música a tope… Sale arriba en la tele y en el móvil.</li>
+      </ul>
+    ),
+  },
+  {
     title: 'Consejos para ganar',
     pics: [{ art: 'carteles/banner-planta1.png', emoji: '🚪' }],
     body: (

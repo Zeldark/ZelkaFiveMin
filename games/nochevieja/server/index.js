@@ -2,8 +2,13 @@
 import { NocheviejaGame } from './engine.js';
 import { PRACTICE_BOSS, PRACTICE_STAGE } from './content.js';
 
-// multiplicador del reloj según la dificultad elegida en el lobby
-const DIFFICULTY = { facil: 1.5, normal: 1, dificil: 0.7 };
+// Dificultad elegida en el lobby: reloj, élites, ambientes de planta y dureza de jefes.
+const DIFFICULTY = {
+  facil: { timeMultiplier: 1.5, eliteChance: 0.1, curseFrom: null },
+  normal: { timeMultiplier: 1, eliteChance: 0.2, curseFrom: 1 },
+  dificil: { timeMultiplier: 0.7, eliteChance: 0.3, curseFrom: 0 },
+  hardcore: { timeMultiplier: 0.55, eliteChance: 0.4, curseFrom: 0, bossExtra: 1, eventCountdownMs: 3500 },
+};
 
 export default {
   id: 'nochevieja',
@@ -15,8 +20,11 @@ export default {
     const scale = Number(process.env.NV_TIME_SCALE) || 1;
     const practice = options?.mode === 'practica';
     const config = practice
-      ? { practice: true, stages: [PRACTICE_STAGE], bosses: [PRACTICE_BOSS], monstersPerPlayer: 1, extraSymbolFrom: 99, bossExtraPerPlayers: 2, timeMultiplier: 1.5 * scale }
-      : { timeMultiplier: (DIFFICULTY[options?.difficulty] ?? 1) * scale };
+      ? { practice: true, stages: [PRACTICE_STAGE], bosses: [[PRACTICE_BOSS]], monstersPerPlayer: 1, extraSymbolFrom: 99, bossExtraPerPlayers: 2, timeMultiplier: 1.5 * scale, eliteChance: 0, curseFrom: null, bossPowers: false }
+      : (() => {
+          const d = DIFFICULTY[options?.difficulty] ?? DIFFICULTY.normal;
+          return { ...d, timeMultiplier: d.timeMultiplier * scale };
+        })();
     return new NocheviejaGame({ players, api, config: { ...config, ...options?.config } });
   },
 };

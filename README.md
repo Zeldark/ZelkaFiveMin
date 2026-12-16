@@ -38,7 +38,14 @@ Si los móviles no cargan la página: comprueba que están en la misma wifi (no 
    - Al final de cada planta espera un **jefe** 👑 con una combinación enorme.
 3. **Cartas de acción**: **Brindis 🥂** (todo el grupo roba 2), **Uvas 🍇** (para el reloj 5 s), **Confeti 🎊** (anula un evento).
 4. Tras jugar, robas automáticamente hasta llenar la mano. Si una carta no te sirve, tírala con 🗑️ para robar otra (gastas mazo).
-5. Antes de empezar se elige la **dificultad** en la pantalla grande (Fácil, Normal o Difícil cambia la duración de los relojes).
+5. Antes de empezar se elige la **dificultad** en la pantalla grande:
+   | Dificultad | Reloj | Élites | Ambientes | Extra |
+   | --- | --- | --- | --- | --- |
+   | 🥂 Fácil | ×1,5 | 10 % | no | |
+   | 🎉 Normal | ×1 | 20 % | desde la planta 2 | |
+   | 🔥 Difícil | ×0,7 | 30 % | todas las plantas | |
+   | 💀 Hardcore | ×0,55 | 40 % | todas las plantas | jefes +1 de cada símbolo, eventos de 3,5 s |
+7. **Cada partida es distinta**: los monstruos (20), los eventos (8) y el jefe de cada planta (2 posibles) se sortean. Los **⭐ élites** piden 2 símbolos más y al caer dan segundos extra. Cada jefe sale con un **poder** al azar (se regenera, coraza, grito, prisas). Algunas plantas tienen un **ambiente** al azar (niebla, suelo pegajoso, sin cobertura, música a tope, barra cerrada o happy hour).
 6. **Perdéis** si el reloj llega a 0 o el grupo se queda sin cartas. Cada planta empieza con mazos nuevos y más enemigos. Cuando se acaba tu mazo, tus cartas usadas se barajan y vuelven.
 
 El juego se adapta al grupo: con más jugadores hay más enemigos (y algo más duros) y un poco menos de reloj, porque todos juegan a la vez.
