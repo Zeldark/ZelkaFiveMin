@@ -45,6 +45,9 @@ El juego se adapta al grupo: con más jugadores hay más enemigos (y algo más d
 
 Consejos para la fiesta:
 
+- **Modo práctica**: en el lobby, «🎓 Práctica» lanza una planta corta en la que no se puede perder. Al acabar, «⚔️ ¡Partida de verdad!» empieza la buena.
+- **Pedir símbolos**: en el móvil, los botones «Pedir» avisan en la tele y hacen vibrar el móvil de quien tenga ese símbolo.
+- **Premios**: al final cada jugador recibe un título según cómo ha jugado (MVP, Matajefes, Lluvia de Confeti…).
 - **Tutorial**: botón «📖 Cómo se juega» en el lobby de la tele, en la elección de héroes y en el menú de pausa. Cada móvil tiene «Aprende a jugar» en la sala de espera y un botón ❓ durante la partida. El móvil también da pistas en vivo (jugar Confeti en un evento, tirar cartas que no sirven).
 
 - El sonido sale por la pantalla grande (botón 🔊 abajo a la izquierda para silenciar). Los móviles vibran con los eventos y golpes importantes (en iPhone, Safari no permite vibrar).

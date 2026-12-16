@@ -135,6 +135,10 @@ export const STAGES = [
   { name: 'Planta 3 · La Azotea de las Campanadas', bg: 'fondos/bg-planta3.jpg', monsters: 5, obstacles: 2, events: 3, timeMs: 3.5 * 60_000 },
 ];
 
+/** Planta de práctica: corta, con un evento y un jefe pequeño. No se puede perder. */
+export const PRACTICE_STAGE = { name: 'Práctica · El Recibidor', bg: 'fondos/bg-planta1.jpg', monsters: 2, obstacles: 1, events: 1, timeMs: 3 * 60_000 };
+export const PRACTICE_BOSS = { name: 'El Portero de Prácticas', art: 'jefes/boss-rey-turron-duro.png', emoji: '🤴', needs: { sword: 2, shield: 2, magic: 1 } };
+
 export const HAND_SIZE = { 1: 8, 2: 8, 3: 7, 4: 6, 5: 5, 6: 5, 7: 5, 8: 5 };
 
 /**

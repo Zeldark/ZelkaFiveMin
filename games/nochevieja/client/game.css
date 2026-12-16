@@ -250,3 +250,36 @@
 .help-btn { position: fixed; top: 10px; right: 10px; z-index: 35; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 1.2rem; font-weight: 800; cursor: pointer; padding: 0; }
 .nv-hint { margin: 4px 10px 0; padding: 8px 12px; border-radius: 12px; background: #ffd86b22; border: 1px solid #ffd86b66; font-size: 0.95rem; text-align: center; animation: fade 0.3s; }
 .help-btn.inline { position: static; flex: none; }
+
+/* ===== Práctica, peticiones y premios ===== */
+.practice-tag { background: var(--gold); color: #241000; border-radius: 8px; padding: 2px 10px; font-size: 0.8em; font-weight: 900; margin-right: 6px; }
+.req-badge { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: var(--gold); color: #241000; font-weight: 900; animation: pop 0.3s; }
+.req-badge img, .req-badge span { width: 1.2em; height: 1.2em; }
+.floater.request { animation-duration: 1.6s; }
+.floater.request .floater-emoji { font-size: clamp(2rem, 5vw, 4rem); }
+.floater-sym { width: 1.3em; height: 1.3em; vertical-align: middle; margin-left: 6px; image-rendering: pixelated; }
+.ask-row { display: flex; align-items: center; gap: 8px; margin: 6px 10px 0; flex-wrap: wrap; }
+.ask-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); padding: 4px; cursor: pointer; display: grid; place-items: center; font-size: 1.4rem; }
+.ask-btn img { width: 32px; height: 32px; image-rendering: pixelated; }
+.ask-btn:active { transform: scale(0.92); }
+.nv-hint.ask { background: #5cf28a22; border-color: #5cf28a; font-weight: 800; animation: pop 0.3s; }
+.hand-card.asked { animation: askPulse 0.8s ease-in-out infinite alternate; border-radius: 16px; }
+@keyframes askPulse { to { box-shadow: 0 0 0 4px #5cf28a, 0 0 24px #5cf28a; } }
+.awards { list-style: none; padding: 0; margin: 4px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; width: 100%; text-align: left; }
+.awards li { display: flex; align-items: center; gap: 10px; background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; opacity: 0; animation: awardIn 0.4s forwards; }
+@keyframes awardIn { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+.awards .award-emoji { font-size: 1.8rem; }
+.awards .avatar img { width: 40px; height: 40px; image-rendering: pixelated; }
+.awards strong { color: var(--gold); }
+.my-award { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--bg2); border: 1px solid var(--gold); border-radius: 16px; padding: 10px 16px; animation: pop 0.5s; }
+.my-award .award-emoji { font-size: 2.6rem; }
+.my-award strong { color: var(--gold); font-size: 1.2rem; }
+
+.overlay-box { max-height: 94vh; overflow-y: auto; }
+.end-art { max-height: 24vh; width: auto; }
+.nv-hint img { width: 1.4em; height: 1.4em; vertical-align: middle; image-rendering: pixelated; }
+.overlay-box .stats { grid-template-columns: repeat(4, 1fr); }
+.overlay-box .stats li { padding: 6px; }
+.end-art { max-height: 18vh; }
+.overlay-box:has(.awards) { max-width: 980px; }
+.overlay-box:has(.awards) .title { font-size: clamp(2rem, 4vw, 3.2rem); margin: 0; }
