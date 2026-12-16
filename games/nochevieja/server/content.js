@@ -187,3 +187,37 @@ export const HAND_SIZE = { 1: 8, 2: 8, 3: 7, 4: 6, 5: 5, 6: 5, 7: 5, 8: 5 };
  */
 export const PLAYER_TIME = { 1: 1.3, 2: 1.3, 3: 0.85, 4: 0.85, 5: 0.78, 6: 0.72, 7: 0.7, 8: 0.66 };
 export const EVENT_COUNTDOWN_MS = 5_000;
+
+/** Combos: dos jugadores distintos lanzan el mismo símbolo en menos de este tiempo. */
+export const COMBO_WINDOW_MS = 1000;
+
+/** Mejoras que el grupo vota entre plantas. Se acumulan. */
+export const UPGRADES = [
+  { id: 'mano', emoji: '🖐️', name: 'Manos grandes', text: 'Todos tenéis 1 carta más en la mano' },
+  { id: 'reloj', emoji: '⏳', name: 'Reloj de arena extra', text: '+20 segundos en cada planta' },
+  { id: 'recarga', emoji: '🔋', name: 'Batería externa', text: 'Las habilidades se recargan un 30 % más rápido' },
+  { id: 'comodines', emoji: '🌟', name: 'Lluvia de comodines', text: 'Cada mazo recibe 3 comodines más' },
+  { id: 'confeti', emoji: '🎊', name: 'Confeti de reserva', text: 'Cada jugador empieza la planta con un Confeti' },
+  { id: 'portero', emoji: '📋', name: 'Lista VIP', text: 'El primer evento de cada planta se anula solo' },
+  { id: 'combo', emoji: '⚡', name: 'Sincronía', text: 'Los combos tienen el doble de margen de tiempo' },
+  { id: 'elite', emoji: '⭐', name: 'Cazarrecompensas', text: 'Los élites dan el doble de tiempo' },
+];
+
+/** Campanadas finales. */
+export const BELLS = { count: 12, introMs: 3500, everyMs: 1600, earlyMs: 250, lateMs: 900 };
+
+/** Logros: se guardan en el portátil. */
+export const ACHIEVEMENTS = [
+  { id: 'primera', emoji: '🥂', name: 'Primer brindis', text: 'Ganar una partida' },
+  { id: 'dificil', emoji: '🔥', name: 'Sin miedo', text: 'Ganar en Difícil' },
+  { id: 'hardcore', emoji: '💀', name: 'Leyenda de la mazmorra', text: 'Ganar en Hardcore' },
+  { id: 'impecable', emoji: '🛡️', name: 'Impecable', text: 'Ganar sin que se aplique ningún evento' },
+  { id: 'uvas', emoji: '🍇', name: 'Año de suerte', text: 'Que alguien coma las 12 uvas' },
+  { id: 'todos-uvas', emoji: '🍾', name: 'Todos a una', text: 'Que todo el grupo coma las 12 uvas' },
+  { id: 'combo5', emoji: '⚡', name: 'Sincronía perfecta', text: 'Hacer un combo de x5' },
+  { id: 'sobrado', emoji: '⏱️', name: 'Sobrados', text: 'Acabar la última planta con más de 60 s' },
+  { id: 'fiestón', emoji: '🎉', name: 'Fiestón', text: 'Ganar con 7 o más jugadores' },
+  { id: 'duo', emoji: '💞', name: 'Dúo dinámico', text: 'Ganar con 2 jugadores en Normal o más' },
+  { id: 'cazador', emoji: '⭐', name: 'Cazador de élites', text: 'Derrotar 8 élites en una partida' },
+  { id: 'por-los-pelos', emoji: '😅', name: 'Por los pelos', text: 'Superar una planta con menos de 5 s' },
+];

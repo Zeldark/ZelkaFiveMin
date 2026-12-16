@@ -120,7 +120,10 @@ export function HostScreen({ games, defaultGameId }) {
           <button className="btn big" disabled={!enough} onClick={start}>
             {enough ? '¡Empezar partida!' : `Faltan ${room.minPlayers - room.players.length} jugador(es)`}
           </button>
-          {game?.TutorialButton && <game.TutorialButton />}
+          <div className="row lobby-extra">
+            {game?.TutorialButton && <game.TutorialButton />}
+            {game?.RecordsButton && <game.RecordsButton />}
+          </div>
           <button className="link" onClick={newRoom}>Crear sala nueva</button>
         </section>
       </main>

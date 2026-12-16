@@ -143,6 +143,21 @@ export const STEPS = [
     ),
   },
   {
+    title: 'Combos, mejoras y campanadas',
+    pics: [
+      { art: null, emoji: '⚡', label: 'Combo' },
+      { art: null, emoji: '🗳️', label: 'Mejora' },
+      { art: null, emoji: '🔔', label: 'Campanadas' },
+    ],
+    body: (
+      <ul>
+        <li><strong>⚡ Combo</strong>: si dos jugadores tiran el <strong>mismo símbolo casi a la vez</strong>, cuenta uno extra. ¡Contad «3, 2, 1, ya»!</li>
+        <li><strong>🗳️ Mejoras</strong>: al acabar cada planta, votáis en el móvil una mejora para el resto de la partida.</li>
+        <li><strong>🔔 Campanadas</strong>: al vencer al último jefe suenan 12 campanadas. <strong>Toca la uva</strong> del móvil con cada una. Quien se coma las 12… ¡año de suerte!</li>
+      </ul>
+    ),
+  },
+  {
     title: 'Consejos para ganar',
     pics: [{ art: 'carteles/banner-planta1.png', emoji: '🚪' }],
     body: (

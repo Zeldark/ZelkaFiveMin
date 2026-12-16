@@ -89,6 +89,13 @@ export const SOUNDS = {
     seq.forEach((f, i) => note(f, { at: i * 0.13, dur: 0.22, vol: 0.2, type: 'square' }));
     [0.4, 0.9, 1.4].forEach((at) => noise({ at, dur: 0.4, vol: 0.12 }));
   },
+  combo: () => [E, G, C6, C6 * 1.25].forEach((f, i) => note(f, { at: i * 0.045, dur: 0.12, vol: 0.16, type: 'square' })),
+  bell: () => {
+    [523.25, 1046.5, 1568].forEach((f, i) => note(f, { dur: 1.4 - i * 0.3, vol: 0.22 / (i + 1), type: 'sine' }));
+    note(261.63, { dur: 1.6, vol: 0.12, type: 'triangle' });
+  },
+  grape: () => note(1318.5, { dur: 0.08, vol: 0.14, type: 'square', slide: 1760 }),
+  vote: () => note(990, { dur: 0.08, vol: 0.1, type: 'triangle' }),
   lose: () => [G, 415.3, 349.23, 261.63].forEach((f, i) => note(f, { at: i * 0.28, dur: 0.4, vol: 0.18, type: 'sawtooth' })),
 };
 

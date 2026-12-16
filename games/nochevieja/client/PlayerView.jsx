@@ -10,6 +10,8 @@ export function PlayerView({ hub, view, me }) {
   const [pending, setPending] = useState(null);
   const toastTimer = useRef();
   const [flash, setFlash] = useState(null);
+  const [combo, setCombo] = useState(null);
+  const comboTimer = useRef();
   const viewRef = useRef(view);
   viewRef.current = view;
 
@@ -27,6 +29,17 @@ export function PlayerView({ hub, view, me }) {
       victory: [100, 50, 100, 50, 100, 50, 500],
       'defeat-game': [700],
     }[e.type];
+    if (e.type === 'bell') {
+      vibrate(120);
+      return;
+    }
+    if (e.type === 'combo' && (e.by === me.id || e.with === me.id)) {
+      vibrate([40, 30, 40]);
+      setCombo(e.x);
+      clearTimeout(comboTimer.current);
+      comboTimer.current = setTimeout(() => setCombo(null), 1200);
+      return;
+    }
     if (e.type === 'request' && e.by !== me.id) {
       const v = viewRef.current;
       if (v?.hand?.some((c) => cardMatches(c, e.symbol))) vibrate([60, 60, 60]);
@@ -188,15 +201,35 @@ export function PlayerView({ hub, view, me }) {
           </div>
         </div>
       )}
+      {combo && <div className="phone-combo">⚡ COMBO x{combo}</div>}
       {view.status === 'interlude' && (
         <div className="overlay won">
           <div className="overlay-box">
             <p className="big-emoji">🍾</p>
             <h2>¡Planta superada!</h2>
-            <p className="muted">Mira la pantalla grande</p>
+            {view.offers?.length > 0 ? (
+              <>
+                <p className="muted">Vota una mejora para el grupo:</p>
+                <div className="vote-list">
+                  {view.offers.map((u) => (
+                    <button key={u.id} className={`vote-btn ${view.myVote === u.id ? 'on' : ''}`} onClick={() => send({ type: 'vote', upgrade: u.id }, `v-${u.id}`)}>
+                      <span className="offer-emoji">{u.emoji}</span>
+                      <span>
+                        <strong className="block">{u.name}</strong>
+                        <span className="small">{u.text}</span>
+                      </span>
+                      <span className="vote-count">{view.tally?.[u.id] ?? 0}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className="muted">Mira la pantalla grande</p>
+            )}
           </div>
         </div>
       )}
+      {view.status === 'bells' && <GrapeButton view={view} send={send} />}
       {(view.status === 'won' || view.status === 'lost') && (
         <div className={`overlay ${view.status}`}>
           <div className="overlay-box">
@@ -214,6 +247,29 @@ export function PlayerView({ hub, view, me }) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function GrapeButton({ view, send }) {
+  const [pop, setPop] = useState(0);
+  const tap = async () => {
+    const res = await send({ type: 'grape' }, null);
+    if (res?.hit) {
+      vibrate(25);
+      setPop((n) => n + 1);
+    }
+  };
+  return (
+    <div className="overlay bells phone">
+      <div className="grape-box">
+        <h2>{view.bells.rung === 0 ? '¡Prepárate!' : `🔔 ${view.bells.rung} / ${view.bells.count}`}</h2>
+        <button className="grape-btn" key={pop} onPointerDown={tap}>
+          🍇
+        </button>
+        <p className="big-count">{view.myGrapes} / {view.bells.count}</p>
+        <p className="muted small">Toca la uva justo cuando suene cada campanada</p>
+      </div>
     </div>
   );
 }
