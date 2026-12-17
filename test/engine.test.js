@@ -346,3 +346,31 @@ test('campanadas: 12 uvas al ritmo y luego victoria con logro', () => {
   assert.ok(submitted[0].achievements.includes('uvas'));
   assert.ok(g.getHostView().highlights.some((h) => h.kind === 'grapes'));
 });
+
+test('narrador: comenta el evento del cuñado', () => {
+  const { g: g2, api: api2 } = newGame();
+  g2.dungeon.unshift({ id: 'ev', type: 'event', eventId: 'cunado', name: 'El cuñado opina', emoji: '🗣️', text: '' });
+  const need = Object.values(g2.current.enemy.needs).reduce((a, b) => a + b);
+  for (let i = 0; i < need; i++) {
+    g2.players.get('a').hand.push({ id: `w${i}`, kind: 'wild' });
+    g2.onAction('a', { type: 'play', cardId: `w${i}` });
+    api2.t += 2000;
+  }
+  assert.ok(g2.isEvent());
+  assert.match(g2.getHostView().narration.text, /cuñado/i);
+});
+
+test('práctica guiada: avanza paso a paso', async () => {
+  const { default: plugin } = await import('../games/nochevieja/server/index.js');
+  const api = fakeApi();
+  const g = plugin.createGame({ players: PLAYERS, api, options: { mode: 'practica' } });
+  g.onAction('host', { type: 'begin' });
+  assert.equal(g.getHostView().guide.step, 0);
+  api.t += 7000;
+  g.tick(api.t);
+  assert.equal(g.getHostView().guide.step, 1, 'tras 6 s pasa a «jugar»');
+  assert.ok(g.getPlayerView('a').hand.some((c) => c.action === 'confeti'), 'todos empiezan con Confeti');
+  autoplay(g, api);
+  assert.equal(g.status, 'won');
+  assert.equal(g.getHostView().guide.step, 7);
+});

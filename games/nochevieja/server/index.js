@@ -24,7 +24,7 @@ export default {
     const scale = Number(process.env.NV_TIME_SCALE) || 1;
     const practice = options?.mode === 'practica';
     const config = practice
-      ? { practice: true, stages: [PRACTICE_STAGE], bosses: [[PRACTICE_BOSS]], monstersPerPlayer: 1, extraSymbolFrom: 99, bossExtraPerPlayers: 2, timeMultiplier: 1.5 * scale, eliteChance: 0, curseFrom: null, bossPowers: false }
+      ? { practice: true, stages: [PRACTICE_STAGE], bosses: [[PRACTICE_BOSS]], monstersPerPlayer: 1, extraSymbolFrom: 99, bossExtraPerPlayers: 2, timeMultiplier: 1.5 * scale, eliteChance: 0, curseFrom: null, bossPowers: false, guided: true, narrator: false, eventCountdownMs: 10_000 }
       : (() => {
           const d = DIFFICULTY[options?.difficulty] ?? DIFFICULTY.normal;
           return { ...d, timeMultiplier: d.timeMultiplier * scale, difficulty: options?.difficulty ?? 'normal', records };

@@ -112,6 +112,8 @@ export function PlayerView({ hub, view, me }) {
   const fog = view.hand.some((c) => c.useful === null);
   const hint = !playing || view.paused
     ? null
+    : view.guide
+      ? view.guide.text
     : view.blockedMs > 0
       ? `🚻 Estás en la cola del baño: ${Math.ceil(view.blockedMs / 1000)} s sin jugar`
     : asks.length
@@ -151,7 +153,7 @@ export function PlayerView({ hub, view, me }) {
         )}
       </header>
 
-      {hint && <div className={`nv-hint ${asks.length ? 'ask' : ''}`}>{hint}</div>}
+      {hint && <div className={`nv-hint ${asks.length ? 'ask' : ''} ${view.guide ? 'guide' : ''}`} key={view.guide?.step}>{hint}</div>}
       {playing && !view.paused && askable.length > 0 && (
         <div className="ask-row">
           <span className="small muted">Pedir:</span>
