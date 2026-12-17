@@ -7,6 +7,7 @@ import { Sprite, artUrl } from '../../../hub/client/Sprite.jsx';
 import { Avatar } from '../../../hub/client/Avatar.jsx';
 import { useMusic } from '../../../hub/client/music.js';
 import { TutorialButton } from './Tutorial.jsx';
+import { setVoiceEnabled, speak, voiceEnabled } from '../../../hub/client/voice.js';
 
 const hostAction = (a) => emitAck('game:action', a);
 
@@ -85,6 +86,10 @@ export function HostView({ hub, room, view }) {
         float({ art: hero && `habilidades/ability-${hero.ability.id}.png`, emoji: hero?.ability.emoji, text: `${who?.name ?? ''}: ${hero?.ability.name}` });
         break;
       }
+      case 'narrator':
+      case 'guide':
+        speak(e.text);
+        break;
       case 'combo':
         float({ emoji: '⚡', text: `¡COMBO x${e.x}! ${nameOf(e.with)?.name ?? ''} + ${who?.name ?? ''}`, kind: `combo good ${e.x >= 3 ? 'big' : ''}` }, 1500);
         if (e.x >= 3) setBurst((b) => b + 1);
@@ -154,6 +159,18 @@ export function HostView({ hub, room, view }) {
     <div style={{ '--bg-art': artUrl(view.stage?.bg) }} className={`nv-host with-bg ${flash ? `flash-${flash}` : ''} ${secs <= 10 && view.status === 'playing' ? 'hurry' : ''}`}>
       {floaters}
       {menuUi}
+      <VoiceToggle />
+      {view.guide && view.status === 'playing' && (
+        <div className="guide-banner" key={view.guide.step}>
+          <span className="guide-step">🎓 Paso {view.guide.step + 1}/{view.guide.total}</span>
+          <span>{view.guide.text}</span>
+        </div>
+      )}
+      {!view.guide && view.narration && view.status === 'playing' && (
+        <div className="narrator" key={view.narration.id}>
+          🎙️ {view.narration.text}
+        </div>
+      )}
       <Confetti burst={burst} continuous={view.status === 'won'} />
       <header className="nv-top">
         <div className="nv-progress">
@@ -266,6 +283,22 @@ export function HostView({ hub, room, view }) {
       {view.status === 'bells' && <Bells view={view} />}
       {(view.status === 'won' || view.status === 'lost') && <EndOverlay view={view} />}
     </div>
+  );
+}
+
+function VoiceToggle() {
+  const [on, setOn] = useState(voiceEnabled());
+  return (
+    <button
+      className="voice-btn"
+      title={on ? 'Silenciar al narrador' : 'Activar la voz del narrador'}
+      onClick={() => {
+        setVoiceEnabled(!on);
+        setOn(!on);
+      }}
+    >
+      {on ? '🎙️' : '🤐'}
+    </button>
   );
 }
 

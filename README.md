@@ -56,7 +56,8 @@ El juego se adapta al grupo: con más jugadores hay más enemigos (y algo más d
 
 Consejos para la fiesta:
 
-- **Modo práctica**: en el lobby, «🎓 Práctica» lanza una planta corta en la que no se puede perder. Al acabar, «⚔️ ¡Partida de verdad!» empieza la buena.
+- **Modo práctica**: en el lobby, «🎓 Práctica» lanza una planta corta en la que no se puede perder. Al acabar, «⚔️ ¡Partida de verdad!» empieza la buena. La tele guía paso a paso («Paso 1/8: …») y no avanza hasta que lo hacéis.
+- **Narrador**: en partida, la tele comenta lo que pasa con frases graciosas y las lee en voz alta con la voz en español del portátil. El botón 🎙️ lo silencia.
 - **Pedir símbolos**: en el móvil, los botones «Pedir» avisan en la tele y hacen vibrar el móvil de quien tenga ese símbolo.
 - **Premios**: al final cada jugador recibe un título según cómo ha jugado (MVP, Matajefes, Lluvia de Confeti…).
 - **Tutorial**: botón «📖 Cómo se juega» en el lobby de la tele, en la elección de héroes y en el menú de pausa. Cada móvil tiene «Aprende a jugar» en la sala de espera y un botón ❓ durante la partida. El móvil también da pistas en vivo (jugar Confeti en un evento, tirar cartas que no sirven).
