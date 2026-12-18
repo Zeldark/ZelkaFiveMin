@@ -15,6 +15,10 @@ El portátil hace de servidor y de pantalla grande (conéctalo a la tele por HDM
 5. Cada jugador, conectado a la **misma wifi**, escanea el QR con el móvil, pone su nombre y elige avatar.
 6. Con 2 a 8 jugadores dentro, elige la dificultad y pulsa **¡Empezar partida!**.
 
+**En un Mac** es igual, pero con **`Jugar.command`**. La primera vez el Mac puede decir que no lo abre porque «no se puede verificar el desarrollador»: haz clic derecho sobre `Jugar.command` → **Abrir** → **Abrir**. Si aun así no arranca, abre la app Terminal, escribe `bash ` (con espacio), arrastra `Jugar.command` a la ventana y pulsa Intro. Cuando pregunte si aceptas conexiones entrantes para «node», pulsa **Permitir**.
+
+**Safari** (Mac e iPhone) funciona. En iPhone no vibra, porque Safari no lo permite. La música y la voz del narrador empiezan con el primer toque en la pantalla.
+
 Si los móviles no cargan la página: comprueba que están en la misma wifi (no en datos móviles ni en la red de invitados) y, si el portátil tiene varias redes, elige otra en el desplegable que sale bajo el código de sala.
 
 ### Reglas
