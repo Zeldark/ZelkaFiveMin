@@ -16,7 +16,9 @@ const clean = (text) => text.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}
 /** Lee una frase en voz alta. Corta la anterior para no acumular retraso. */
 export function speak(text, { rate = 1.08 } = {}) {
   const synth = window.speechSynthesis;
-  if (!synth || isMuted() || localStorage.getItem('zelka:voice') === '0' || !voice) return;
+  if (!synth || isMuted() || localStorage.getItem('zelka:voice') === '0') return;
+  if (!voice) pickVoice(); // Safari a veces carga las voces tarde y sin avisar
+  if (!voice) return;
   synth.cancel();
   const u = new SpeechSynthesisUtterance(clean(text));
   u.voice = voice;

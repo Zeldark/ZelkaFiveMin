@@ -15,7 +15,23 @@ export function audio() {
 // Los navegadores solo permiten audio tras un gesto del usuario.
 export function unlockAudioOnGesture() {
   const unlock = () => {
-    audio();
+    const c = audio();
+    // Safari (Mac e iPhone) solo desbloquea el audio si suena algo dentro del gesto.
+    try {
+      const src = c.createBufferSource();
+      src.buffer = c.createBuffer(1, 1, 22050);
+      src.connect(c.destination);
+      src.start(0);
+    } catch {
+      /* sin audio */
+    }
+    // Lo mismo con la voz del narrador: una frase vacía la deja desbloqueada.
+    try {
+      const synth = window.speechSynthesis;
+      if (synth) synth.speak(new SpeechSynthesisUtterance(' '));
+    } catch {
+      /* sin voz */
+    }
     window.removeEventListener('pointerdown', unlock);
     window.removeEventListener('keydown', unlock);
   };
