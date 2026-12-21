@@ -32,7 +32,7 @@ export const CHAPTERS = [
     bells: 2,
     stage: { monsters: 4, obstacles: 0, events: 1, timeMs: 3 * 60_000 },
     bossNeeds: { sword: 3, shield: 3, arrow: 2 },
-    map: { x: 14, y: 72 },
+    map: { x: 30, y: 62 },
     routes: [
       {
         id: 'mercadillo', name: 'Mercadillo de Navidad', emoji: '🎄', calm: true,
@@ -56,7 +56,7 @@ export const CHAPTERS = [
     bells: 2,
     stage: { monsters: 5, obstacles: 1, events: 2, timeMs: 3 * 60_000 },
     bossNeeds: { magic: 4, arrow: 3, shield: 2, sword: 2 },
-    map: { x: 32, y: 48 },
+    map: { x: 43, y: 40 },
     routes: [
       {
         id: 'cava', name: 'Bodega del Cava', emoji: '🍾', calm: true,
@@ -80,7 +80,7 @@ export const CHAPTERS = [
     bells: 2,
     stage: { monsters: 5, obstacles: 1, events: 2, timeMs: 3.25 * 60_000 },
     bossNeeds: { sword: 4, shield: 3, arrow: 3, magic: 2 },
-    map: { x: 52, y: 66 },
+    map: { x: 52, y: 64 },
     routes: [
       {
         id: 'guirnaldas', name: 'Bosque de Guirnaldas', emoji: '🌲', calm: true,
@@ -104,7 +104,7 @@ export const CHAPTERS = [
     bells: 2,
     stage: { monsters: 5, obstacles: 2, events: 3, timeMs: 3.5 * 60_000 },
     bossNeeds: { sword: 4, shield: 4, arrow: 3, magic: 3 },
-    map: { x: 70, y: 40 },
+    map: { x: 79, y: 64 },
     routes: [
       {
         id: 'abrigos', name: 'Guardarropa Infinito', emoji: '🧥', calm: true,
@@ -128,7 +128,7 @@ export const CHAPTERS = [
     bells: 1,
     stage: { monsters: 6, obstacles: 2, events: 3, timeMs: 3.75 * 60_000 },
     bossNeeds: { sword: 4, shield: 4, arrow: 4, magic: 4 },
-    map: { x: 87, y: 16 },
+    map: { x: 88, y: 32 },
     routes: [
       {
         id: 'escalera', name: 'Escalera de Caracol', emoji: '🌀', calm: true,

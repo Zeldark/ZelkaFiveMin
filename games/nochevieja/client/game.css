@@ -359,7 +359,7 @@
 /* ===== Modo Historia ===== */
 .story-title { font-weight: 900; color: var(--gold); letter-spacing: 0.04em; }
 .bell-meter { display: inline-flex; align-items: center; gap: 2px; font-size: 1.5rem; }
-.bell-meter > span { opacity: 0.22; filter: grayscale(1); transition: opacity 0.4s, filter 0.4s; }
+.bell-meter > span { opacity: 0.3; filter: grayscale(1); transition: opacity 0.4s, filter 0.4s; }
 .bell-meter > span.on { opacity: 1; filter: drop-shadow(0 0 6px #ffcc4daa); animation: pop 0.5s; }
 .bell-meter img { width: 1.4em; height: 1.4em; image-rendering: pixelated; vertical-align: middle; }
 .bell-meter strong { margin-left: 8px; font-size: 1rem; color: var(--gold); }
