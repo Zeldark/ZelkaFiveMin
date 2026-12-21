@@ -68,6 +68,7 @@ export function HostView({ hub, room, view }) {
         float({ emoji: '🩹', text: `${who?.name ?? ''} sale herido: 1 carta menos el próximo capítulo`, kind: 'bad' }, 2000);
         break;
       case 'story-voted':
+        if (e.kind === 'route') break; // el cartel del capítulo ya dice el camino
         float({ emoji: e.option.emoji, text: `Decidido: ${e.option.name}`, kind: 'good big' }, 1800);
         break;
       case 'blocked':
