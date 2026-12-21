@@ -28,6 +28,8 @@ export const DEFAULT_CONFIG = {
   records: null, // { submit(summary) => { records, newRecord, unlocked } } para guardar récords
   narrator: true, // frases graciosas en la tele
   guided: false, // práctica guiada paso a paso
+  handPenalty: null, // { playerId: n } cartas de menos en la mano (heridas del Modo Historia)
+  bellsCount: BELLS.count, // campanadas del final
 };
 
 const REQUEST_MS = 6000;
@@ -128,6 +130,12 @@ export class NocheviejaGame {
     this.api.emit('narrator', { text });
   }
 
+  #sayText(text) {
+    if (!this.config.narrator || this.guide) return;
+    this.narration = { id: this.nextId++, text, at: this.api.now() };
+    this.api.emit('narrator', { text });
+  }
+
   // ======================= Práctica guiada =======================
   #guideTo(index) {
     if (!this.guide || index >= GUIDE.length || index === this.guide.step) return;
@@ -154,6 +162,12 @@ export class NocheviejaGame {
   get handSize() {
     const base = (this.config.handSize?.[this.players.size] ?? HAND_SIZE[this.players.size] ?? 5) + this.has('mano');
     return base + (this.curse?.id === 'resbalon' ? -1 : this.curse?.id === 'happy' ? 1 : 0);
+  }
+
+  /** Mano de un jugador: las heridas del Modo Historia quitan cartas (mínimo 3). */
+  handSizeOf(player) {
+    const penalty = this.config.handPenalty?.[player.id] ?? 0;
+    return Math.max(3, this.handSize - penalty);
   }
 
   get eliteReward() {
@@ -214,7 +228,9 @@ export class NocheviejaGame {
     this.fastUntil = 0;
     this.pendingExtra = 0;
     const cf = this.config.curseFrom;
-    this.curse = cf != null && index >= cf ? this.#pickOne(CURSES) : null;
+    // una planta puede traer su ambiente fijo (Modo Historia): id, o null para ninguno
+    if ('curse' in stage) this.curse = CURSES.find((c) => c.id === stage.curse) ?? null;
+    else this.curse = cf != null && index >= cf ? this.#pickOne(CURSES) : null;
     this.lastTick = this.api.now();
 
     // mazos y manos nuevos en cada planta
@@ -234,7 +250,8 @@ export class NocheviejaGame {
       return pool.slice(0, count);
     };
     // todos juegan a la vez: el trabajo de cada planta crece con el número de jugadores
-    const monsters = pick(MONSTERS, stage.monsters + Math.round(this.config.monstersPerPlayer * n)).map((m) => ({ ...m, type: 'monster' }));
+    const pool = stage.monsterPool ? MONSTERS.filter((m) => stage.monsterPool.some((k) => m.art.includes(k))) : MONSTERS;
+    const monsters = pick(pool.length ? pool : MONSTERS, stage.monsters + Math.round(this.config.monstersPerPlayer * n)).map((m) => ({ ...m, type: 'monster' }));
     const addRandom = (m, k) => {
       m.needs = { ...m.needs };
       for (let i = 0; i < k; i++) {
@@ -268,9 +285,10 @@ export class NocheviejaGame {
     this.defeatedInStage = 0;
 
     this.#log(`🚪 ${stage.name}`, 'stage');
-    this.#say(index === 0 && this.config.stages.length > 1 ? 'start' : `stage.${index}`, {}, { force: true });
+    if (stage.line) this.#sayText(stage.line);
+    else this.#say(index === 0 && this.config.stages.length > 1 ? 'start' : `stage.${index}`, {}, { force: true });
     if (this.guide) this.api.emit('guide', { text: GUIDE[this.guide.step].text, step: this.guide.step });
-    this.api.emit('stage-start', { stage: index, name: stage.name, curse: this.curse });
+    this.api.emit('stage-start', { stage: index, name: stage.name, curse: this.curse, ...('banner' in stage ? { banner: stage.banner } : {}) });
     if (this.curse) this.#log(`${this.curse.emoji} Ambiente: ${this.curse.name}. ${this.curse.text}`, 'event');
     this.#reveal();
   }
@@ -304,7 +322,7 @@ export class NocheviejaGame {
   }
 
   #refill(player) {
-    while (player.hand.length < this.handSize) {
+    while (player.hand.length < this.handSizeOf(player)) {
       this.#recycle(player);
       if (!player.deck.length) break;
       player.hand.push(player.deck.pop());
@@ -824,7 +842,7 @@ export class NocheviejaGame {
     const next = BELLS.introMs + b.rung * BELLS.everyMs + b.start;
     let idx = -1;
     if (b.rung > 0 && now - b.times[b.rung - 1] <= BELLS.lateMs) idx = b.rung - 1;
-    else if (b.rung < BELLS.count && next - now <= BELLS.earlyMs) idx = b.rung;
+    else if (b.rung < this.config.bellsCount && next - now <= BELLS.earlyMs) idx = b.rung;
     if (idx < 0 || hits.has(idx)) return { ok: true, hit: false };
     hits.add(idx);
     player.stats.grapes = hits.size;
@@ -833,13 +851,13 @@ export class NocheviejaGame {
 
   #tickBells(now) {
     const b = this.bells;
-    while (b.rung < BELLS.count && now >= b.start + BELLS.introMs + b.rung * BELLS.everyMs) {
+    while (b.rung < this.config.bellsCount && now >= b.start + BELLS.introMs + b.rung * BELLS.everyMs) {
       b.times.push(now);
       b.rung++;
       this.api.emit('bell', { n: b.rung });
     }
-    if (b.rung >= BELLS.count && now - b.times[BELLS.count - 1] > BELLS.lateMs + 300) {
-      const full = [...b.hits.entries()].filter(([, h]) => h.size === BELLS.count).map(([id]) => id);
+    if (b.rung >= this.config.bellsCount && now - b.times[this.config.bellsCount - 1] > BELLS.lateMs + 300) {
+      const full = [...b.hits.entries()].filter(([, h]) => h.size === this.config.bellsCount).map(([id]) => id);
       this.grapesAll = full.length === this.players.size;
       this.grapesAny = full.length > 0;
       for (const id of full) this.#highlight({ kind: 'grapes', emoji: '🍇', text: `${this.players.get(id)?.name} se come las 12 uvas`, by: id });
@@ -1010,7 +1028,7 @@ export class NocheviejaGame {
       tally: this.status === 'interlude' ? this.#tally() : null,
       votes: this.status === 'interlude' ? Object.fromEntries(this.votes ?? []) : {},
       combo: { best: this.combo.best },
-      bells: this.status === 'bells' ? { rung: this.bells.rung, count: BELLS.count, nextInMs: Math.max(0, this.bells.start + BELLS.introMs + this.bells.rung * BELLS.everyMs - now) } : null,
+      bells: this.status === 'bells' ? { rung: this.bells.rung, count: this.config.bellsCount, nextInMs: Math.max(0, this.bells.start + BELLS.introMs + this.bells.rung * BELLS.everyMs - now) } : null,
       highlights: ['won', 'lost'].includes(this.status) ? this.highlights.slice(-8) : [],
       record: ['won', 'lost'].includes(this.status) ? this.recordResult ?? null : null,
       fastMs: Math.max(0, (this.fastUntil ?? 0) - now),
@@ -1059,7 +1077,7 @@ export class NocheviejaGame {
       myGrapes: this.status === 'bells' ? this.bells.hits.get(id)?.size ?? 0 : p.stats.grapes,
       myVote: this.votes?.get(id) ?? null,
       deckCount: p.deck.length,
-      handSize: this.handSize,
+      handSize: this.handSizeOf(p),
       names: Object.fromEntries([...this.players.values()].map((x) => [x.id, x.name])),
     };
   }

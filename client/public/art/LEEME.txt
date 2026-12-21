@@ -1,3 +1,6 @@
 Aquí van las imágenes del juego, en las carpetas y con los nombres del prompt
 (logo/, heroes/, monstruos/, obstaculos/, eventos/, jefes/, acciones/, simbolos/, fondos/, pantallas/).
 Si falta alguna, el juego usa el emoji de siempre.
+
+Modo Historia: historia/ (escenas, mapa.jpg, icono-campanada.png), jefes/boss-don-tictac.png,
+fondos/bg-cueva-turron.jpg y fondos/bg-bodega-cava.jpg. Prompt: prompt-imagenes-historia.md.

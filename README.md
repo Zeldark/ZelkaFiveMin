@@ -60,6 +60,7 @@ El juego se adapta al grupo: con más jugadores hay más enemigos (y algo más d
 
 Consejos para la fiesta:
 
+- **📖 Modo Historia «La Última Noche del Año»**: en el lobby, elige «📖 Historia». El Gran Reloj del reino se ha parado a las 23:59 y Don Tictac ha robado las 12 campanadas. Son 5 capítulos (cada uno, una partida con jefe) con escenas en la tele que lee el narrador. En el mapa votáis con el móvil el camino: la ruta tranquila cura heridas y la peligrosa da un objeto. Al acabar cada capítulo votáis una mejora, y tras los capítulos 1, 2 y 3 hay una decisión con consecuencias. Las heridas (cada evento que se os cuela hiere a alguien: 1 carta menos en la mano), los objetos y las mejoras pasan de capítulo a capítulo. Si perdéis un capítulo, se repite desde el mapa. Hay 3 finales según las campanadas que recuperéis; con las 12, suenan las uvas. Unos 30-40 minutos. La historia se guarda sola en el portátil (`data/historia-nochevieja.json`) al empezar cada capítulo: otro día elegid «▶ Continuar» en el lobby (los héroes se recuerdan por nombre).
 - **Modo práctica**: en el lobby, «🎓 Práctica» lanza una planta corta en la que no se puede perder. Al acabar, «⚔️ ¡Partida de verdad!» empieza la buena. La tele guía paso a paso («Paso 1/8: …») y no avanza hasta que lo hacéis.
 - **Narrador**: en partida, la tele comenta lo que pasa con frases graciosas y las lee en voz alta con la voz en español del portátil. El botón 🎙️ lo silencia.
 - **Pedir símbolos**: en el móvil, los botones «Pedir» avisan en la tele y hacen vibrar el móvil de quien tenga ese símbolo.
@@ -104,6 +105,7 @@ node scripts/simular-fiesta.js http://localhost:3000 7 120
 | `PORT` | Puerto del servidor (por defecto 3000). |
 | `PUBLIC_URL` | Fuerza la dirección que sale en el QR (normalmente no hace falta). |
 | `NV_TIME_SCALE` | Solo para pruebas: multiplica los relojes (p. ej. `0.2` = partidas cortas). |
+| `NV_STORY_FILE` | Dónde se guarda el Modo Historia (por defecto `data/historia-nochevieja.json`). |
 
 ## Arquitectura (hub + plugins)
 
