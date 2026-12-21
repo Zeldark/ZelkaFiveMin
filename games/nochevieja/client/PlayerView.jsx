@@ -3,6 +3,7 @@ import { useEffectListener } from '../../../hub/client/useHub.js';
 import { vibrate } from '../../../hub/client/device.js';
 import { Sprite } from '../../../hub/client/Sprite.jsx';
 import { TutorialButton } from './Tutorial.jsx';
+import { StoryPhone, Wounds } from './Story.jsx';
 import { AbilityIcon, CardFace, DeckIcon, EventCountdown, Requirement, AskIcon, Timer, cardMatches } from './components.jsx';
 
 export function PlayerView({ hub, view, me }) {
@@ -28,6 +29,8 @@ export function PlayerView({ hub, view, me }) {
       'time-warning': [150, 100, 150],
       victory: [100, 50, 100, 50, 100, 50, 500],
       'defeat-game': [700],
+      wound: mine ? [200, 80, 200] : null,
+      'story-voted': [60],
     }[e.type];
     if (e.type === 'bell') {
       vibrate(120);
@@ -97,6 +100,14 @@ export function PlayerView({ hub, view, me }) {
       </div>
     );
   }
+
+  if (view.status === 'story')
+    return (
+      <>
+        <StoryPhone view={view} send={send} me={me} />
+        {toast && <div className="toast">{toast}</div>}
+      </>
+    );
 
   const { enemy } = view;
   const myAward = view.awards?.find((a) => a.playerId === me.id);
@@ -190,6 +201,7 @@ export function PlayerView({ hub, view, me }) {
         <TutorialButton className="help-btn inline" label="❓" compact />
         <span className="muted small">
           <Sprite className="hero-mini" art={view.hero?.art} fallback={view.hero?.emoji} /> <DeckIcon /> {view.deckCount}
+          {view.story && <Wounds n={view.story.wounds[me.id]} />}
         </span>
       </footer>
 
@@ -236,7 +248,7 @@ export function PlayerView({ hub, view, me }) {
         <div className={`overlay ${view.status}`}>
           <div className="overlay-box">
             <p className="big-emoji">{view.status === 'won' ? '🎆' : '💀'}</p>
-            <h2>{view.status === 'won' ? (view.practice ? '¡Práctica superada!' : '¡Feliz Año Nuevo!') : 'Derrota'}</h2>
+            <h2>{view.story ? (view.status === 'won' ? '¡Capítulo superado!' : 'Capítulo perdido') : view.status === 'won' ? (view.practice ? '¡Práctica superada!' : '¡Feliz Año Nuevo!') : 'Derrota'}</h2>
             <p className="muted">{view.reason}</p>
             {myAward && (
               <div className="my-award">

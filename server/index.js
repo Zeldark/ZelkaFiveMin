@@ -45,6 +45,11 @@ app.get('/api/records/:gameId', (req, res) => {
   if (!game?.getRecords) return res.status(404).json({ error: 'Sin récords' });
   res.json(game.getRecords());
 });
+app.get('/api/save/:gameId', (req, res) => {
+  const game = serverGames[req.params.gameId];
+  if (!game?.getSave) return res.status(404).json({ error: 'Sin partidas guardadas' });
+  res.json(game.getSave());
+});
 app.get('/healthz', (_req, res) => res.send('ok'));
 
 if (existsSync(dist)) {

@@ -8,6 +8,7 @@ import { Avatar } from '../../../hub/client/Avatar.jsx';
 import { useMusic } from '../../../hub/client/music.js';
 import { TutorialButton } from './Tutorial.jsx';
 import { setVoiceEnabled, speak, voiceEnabled } from '../../../hub/client/voice.js';
+import { StoryBattleTag, StoryHost } from './Story.jsx';
 
 const hostAction = (a) => emitAck('game:action', a);
 
@@ -37,6 +38,9 @@ const SOUND_FOR = {
   'boss-power': 'error',
   armor: 'cancel',
   blocked: 'error',
+  'story-scene': 'stage',
+  'story-voted': 'power',
+  wound: 'error',
 };
 
 export function HostView({ hub, room, view }) {
@@ -50,7 +54,7 @@ export function HostView({ hub, room, view }) {
     const who = nameOf(e.by);
     switch (e.type) {
       case 'stage-start':
-        float({ art: `carteles/banner-planta${e.stage + 1}.png`, emoji: '🚪', text: e.name, kind: 'stage-banner' }, 2800);
+        float({ art: 'banner' in e ? e.banner : `carteles/banner-planta${e.stage + 1}.png`, emoji: '🚪', text: e.name, kind: 'stage-banner' }, 2800);
         if (e.curse) setTimeout(() => float({ emoji: e.curse.emoji, text: `${e.curse.name}: ${e.curse.text}`, kind: 'bad big' }, 2600), 2900);
         break;
       case 'boss-power':
@@ -59,6 +63,12 @@ export function HostView({ hub, room, view }) {
         break;
       case 'armor':
         float({ emoji: '🛡️', text: e.left ? `¡Rebota! Coraza: ${e.left}` : '¡Coraza rota!', kind: e.left ? 'bad' : 'good' });
+        break;
+      case 'wound':
+        float({ emoji: '🩹', text: `${who?.name ?? ''} sale herido: 1 carta menos el próximo capítulo`, kind: 'bad' }, 2000);
+        break;
+      case 'story-voted':
+        float({ emoji: e.option.emoji, text: `Decidido: ${e.option.name}`, kind: 'good big' }, 1800);
         break;
       case 'blocked':
         float({ emoji: '🚻', text: `${who?.name ?? ''} se va a la cola del baño`, kind: 'bad' }, 1800);
@@ -144,12 +154,13 @@ export function HostView({ hub, room, view }) {
   const menuUi = (
     <>
       <button className="menu-btn" onClick={openMenu} title="Menú (pausa)">⏸ Menú</button>
-      {(menu || view?.paused) && <PauseMenu onClose={closeMenu} />}
+      {(menu || view?.paused) && <PauseMenu onClose={closeMenu} story={view?.story} battle={status === 'playing'} />}
     </>
   );
 
   if (!view) return <div className="screen center muted">Preparando la mazmorra…</div>;
   if (view.status === 'heroes') return <>{menuUi}<HeroSelect room={room} view={view} /></>;
+  if (view.status === 'story') return <>{menuUi}<VoiceToggle /><StoryHost view={view} /></>;
 
   const avatarOf = (id) => room.players.find((p) => p.id === id)?.avatar ?? '❔';
   const heroOf = (id) => view.heroes.find((h) => h.id === id);
@@ -175,6 +186,7 @@ export function HostView({ hub, room, view }) {
       <header className="nv-top">
         <div className="nv-progress">
           <div className="stage-name">{view.practice && <span className="practice-tag">🎓 PRÁCTICA</span>} {view.stage?.name}</div>
+          {view.story && <StoryBattleTag story={view.story} />}
           {view.curse && (
             <div className="curse-tag" title={view.curse.text}>
               {view.curse.emoji} {view.curse.name}: <span className="muted">{view.curse.text}</span>
@@ -281,7 +293,7 @@ export function HostView({ hub, room, view }) {
 
       {view.status === 'interlude' && <Interlude view={view} />}
       {view.status === 'bells' && <Bells view={view} />}
-      {(view.status === 'won' || view.status === 'lost') && <EndOverlay view={view} />}
+      {(view.status === 'won' || view.status === 'lost') && (view.story ? <ChapterOver view={view} /> : <EndOverlay view={view} />)}
     </div>
   );
 }
@@ -302,7 +314,21 @@ function VoiceToggle() {
   );
 }
 
-function PauseMenu({ onClose }) {
+/** Fin de un capítulo del Modo Historia: unos segundos antes de la siguiente escena. */
+function ChapterOver({ view }) {
+  const won = view.status === 'won';
+  return (
+    <div className={`overlay ${won ? 'won' : 'lost'}`}>
+      <div className="overlay-box">
+        <p className="big-emoji">{won ? '🔔' : '💀'}</p>
+        <h1 className="title">{won ? '¡Capítulo superado!' : 'Capítulo perdido'}</h1>
+        <p className="tagline">{won ? 'Recuperáis campanadas…' : `${view.reason ?? ''}. Se repite el capítulo.`}</p>
+      </div>
+    </div>
+  );
+}
+
+function PauseMenu({ onClose, story, battle }) {
   const [confirm, setConfirm] = useState(null);
   const go = async (event) => {
     await emitAck(event);
@@ -315,15 +341,18 @@ function PauseMenu({ onClose }) {
         <p className="muted">El reloj está parado. Los móviles no pueden jugar hasta seguir.</p>
         {confirm ? (
           <>
-            <p className="tagline">{confirm === 'host:start' ? '¿Empezar la partida de cero?' : '¿Salir al lobby? Se pierde la partida.'}</p>
-            <button className="btn big" onClick={() => go(confirm)}>Sí</button>
+            <p className="tagline">
+              {confirm === 'retry' ? '¿Repetir este capítulo desde el mapa?' : confirm === 'host:start' ? '¿Empezar la partida de cero?' : story ? '¿Salir al lobby? La historia está guardada: podréis seguir desde este capítulo.' : '¿Salir al lobby? Se pierde la partida.'}
+            </p>
+            <button className="btn big" onClick={() => (confirm === 'retry' ? hostAction({ type: 'story-retry' }).then(onClose) : go(confirm))}>Sí</button>
             <button className="btn big secondary" onClick={() => setConfirm(null)}>No</button>
           </>
         ) : (
           <>
             <button className="btn big" onClick={onClose}>▶ Seguir jugando</button>
             <TutorialButton className="btn big secondary" />
-            <button className="btn big secondary" onClick={() => setConfirm('host:start')}>🔄 Reiniciar partida</button>
+            {!story && <button className="btn big secondary" onClick={() => setConfirm('host:start')}>🔄 Reiniciar partida</button>}
+            {story && battle && <button className="btn big secondary" onClick={() => setConfirm('retry')}>🔁 Repetir capítulo</button>}
             <button className="btn big secondary" onClick={() => setConfirm('host:lobby')}>🏠 Volver al lobby</button>
           </>
         )}
@@ -337,6 +366,7 @@ function HeroSelect({ room, view }) {
   const waiting = room.players.filter((p) => !view.picks[p.id]);
   return (
     <div className="screen hero-select with-bg" style={{ '--bg-art': artUrl('fondos/bg-lobby.jpg') }}>
+      {view.story && <p className="story-title center">📖 Modo Historia · {view.story.title}</p>}
       <h1 className="title">Elegid vuestros héroes</h1>
       <p className="tagline">Cada uno elige en su móvil. Se pueden repetir, pero mejor variar.</p>
       <div className="hero-grid">
@@ -359,7 +389,7 @@ function HeroSelect({ room, view }) {
       <p className="muted">{waiting.length ? `Esperando a: ${waiting.map((p) => p.name).join(', ')}` : '¡Todos listos!'}</p>
       <TutorialButton className="btn secondary center-self" label="📖 Cómo se juega (para los nuevos)" />
       <button className="btn big center-self" onClick={() => hostAction({ type: 'begin' })}>
-        {waiting.length ? 'Empezar (héroe al azar para el resto)' : '¡A la mazmorra!'}
+        {waiting.length ? 'Empezar (héroe al azar para el resto)' : view.story ? '📖 ¡Que empiece la historia!' : '¡A la mazmorra!'}
       </button>
     </div>
   );
