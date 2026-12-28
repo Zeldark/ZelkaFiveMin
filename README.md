@@ -15,7 +15,7 @@ El portátil hace de servidor y de pantalla grande (conéctalo a la tele por HDM
 5. Cada jugador, conectado a la **misma wifi**, escanea el QR con el móvil, pone su nombre y elige avatar.
 6. Con 2 a 8 jugadores dentro, elige la dificultad y pulsa **¡Empezar partida!**.
 
-**En un Mac** es igual, pero con **`Jugar.command`**. La primera vez el Mac puede decir que no lo abre porque «no se puede verificar el desarrollador»: haz clic derecho sobre `Jugar.command` → **Abrir** → **Abrir**. Si aun así no arranca, abre la app Terminal, escribe `bash ` (con espacio), arrastra `Jugar.command` a la ventana y pulsa Intro. Cuando pregunte si aceptas conexiones entrantes para «node», pulsa **Permitir**.
+**En un Mac** es igual, pero con **`Jugar.command`**, y no hace falta instalar Node.js: si el Mac no lo tiene, el propio `Jugar.command` lo descarga de nodejs.org (unos 50 MB, solo la primera vez) y lo guarda dentro de la carpeta del juego, sin pedir contraseña. La primera vez el Mac puede decir que no lo abre porque «no se puede verificar el desarrollador»: haz clic derecho sobre `Jugar.command` → **Abrir** → **Abrir**. Si aun así no arranca, abre la app Terminal, escribe `bash ` (con espacio), arrastra `Jugar.command` a la ventana y pulsa Intro. Cuando pregunte si aceptas conexiones entrantes para «node», pulsa **Permitir**.
 
 **Safari** (Mac e iPhone) funciona. En iPhone no vibra, porque Safari no lo permite. La música y la voz del narrador empiezan con el primer toque en la pantalla.
 
