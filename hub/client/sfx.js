@@ -2,6 +2,26 @@
 let ctx;
 let muted = localStorage.getItem('zelka:muted') === '1';
 
+let out;
+/** Salida común de música y efectos: sube el volumen y un compresor evita que sature. */
+export function output() {
+  const a = audio();
+  if (!a) return null;
+  if (!out) {
+    const comp = a.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.knee.value = 8;
+    comp.ratio.value = 6;
+    comp.attack.value = 0.003;
+    comp.release.value = 0.2;
+    comp.connect(a.destination);
+    out = a.createGain();
+    out.gain.value = 2.2;
+    out.connect(comp);
+  }
+  return out;
+}
+
 export function audio() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -58,7 +78,7 @@ function note(freq, { at = 0, dur = 0.15, type = 'triangle', vol = 0.2, slide } 
   gain.gain.setValueAtTime(0.0001, t);
   gain.gain.exponentialRampToValueAtTime(vol, t + 0.01);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  osc.connect(gain).connect(a.destination);
+  osc.connect(gain).connect(output());
   osc.start(t);
   osc.stop(t + dur + 0.05);
 }
@@ -73,7 +93,7 @@ function noise({ at = 0, dur = 0.3, vol = 0.15 } = {}) {
   const gain = a.createGain();
   gain.gain.value = vol;
   src.buffer = buf;
-  src.connect(gain).connect(a.destination);
+  src.connect(gain).connect(output());
   src.start(a.currentTime + at);
 }
 

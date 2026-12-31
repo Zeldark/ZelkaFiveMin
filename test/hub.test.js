@@ -50,6 +50,14 @@ test('lobby: crear sala, unirse, sincronizar y reconectar', async () => {
     assert.equal((await miguel.call('host:lobby')).ok, false);
     // no se puede unir nadie con la partida empezada
     assert.equal((await hub.client().call('player:join', { code, name: 'Tarde' })).ok, false);
+    // a Sandra se le cerró el navegador y perdió la sesión: vuelve con su nombre y recupera su sitio
+    const sandra3 = hub.client();
+    const back = await sandra3.call('player:join', { code, name: 'sandra' });
+    assert.ok(back.ok, 'vuelve con el mismo nombre en mitad de la partida');
+    assert.equal(back.playerId, host2.last['room:state'].players[1].id);
+    await wait();
+    assert.equal(host2.last['room:state'].players.length, 2);
+    assert.equal(host2.last['room:state'].players[1].connected, true);
   } finally {
     await hub.close();
   }

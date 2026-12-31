@@ -429,3 +429,10 @@ span.scene-art { display: grid; place-items: center; aspect-ratio: 16 / 9; backg
   .story-scene, .story-map-wrap { grid-template-columns: 1fr; }
   .story-options.n3 { --cols: 1; }
 }
+
+.rejoin { display: flex; gap: 18px; align-items: center; text-align: left; margin-top: 18px; padding: 14px; border: 2px dashed var(--gold); border-radius: 16px; background: #0006; }
+.rejoin canvas, .rejoin svg, .rejoin img { flex: none; background: #fff; border-radius: 8px; padding: 6px; }
+.rejoin p { margin: 6px 0; }
+.room-code-small { font-size: 1.4rem; font-weight: 900; letter-spacing: 0.15em; color: var(--gold); }
+.lost-list { color: #ff9a9a; font-weight: 800; }
+.lost-banner { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 61; background: #5a1020ee; color: #fff; border: 2px solid #ff7a7a; border-radius: 99px; padding: 8px 18px; font-weight: 800; font-size: 1.05rem; cursor: pointer; animation: awardIn 0.3s; }

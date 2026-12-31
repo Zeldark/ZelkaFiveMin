@@ -4,6 +4,7 @@ import { sfx } from '../../../hub/client/sfx.js';
 import { AbilityIcon, CardFace, DeckIcon, EventCountdown, Requirement, AskIcon, Timer } from './components.jsx';
 import { Confetti, useFloaters } from './fx.jsx';
 import { Sprite, artUrl } from '../../../hub/client/Sprite.jsx';
+import { QRCode } from '../../../hub/client/QRCode.jsx';
 import { Avatar } from '../../../hub/client/Avatar.jsx';
 import { useMusic } from '../../../hub/client/music.js';
 import { TutorialButton } from './Tutorial.jsx';
@@ -43,7 +44,7 @@ const SOUND_FOR = {
   wound: 'error',
 };
 
-export function HostView({ hub, room, view }) {
+export function HostView({ hub, room, view, joinUrl }) {
   const [floaters, float] = useFloaters();
   const [burst, setBurst] = useState(0);
   const [flash, setFlash] = useState(null);
@@ -155,7 +156,12 @@ export function HostView({ hub, room, view }) {
   const menuUi = (
     <>
       <button className="menu-btn" onClick={openMenu} title="Menú (pausa)">⏸ Menú</button>
-      {(menu || view?.paused) && <PauseMenu onClose={closeMenu} story={view?.story} battle={status === 'playing'} />}
+      {room.players.some((p) => !p.connected) && !menu && !view?.paused && (
+        <button className="lost-banner" onClick={openMenu}>
+          📵 Sin conexión: {room.players.filter((p) => !p.connected).map((p) => p.name).join(', ')} · toca aquí para ver el QR
+        </button>
+      )}
+      {(menu || view?.paused) && <PauseMenu onClose={closeMenu} story={view?.story} battle={status === 'playing'} room={room} joinUrl={joinUrl} />}
     </>
   );
 
@@ -329,7 +335,8 @@ function ChapterOver({ view }) {
   );
 }
 
-function PauseMenu({ onClose, story, battle }) {
+function PauseMenu({ onClose, story, battle, room, joinUrl }) {
+  const lost = room?.players.filter((p) => !p.connected) ?? [];
   const [confirm, setConfirm] = useState(null);
   const go = async (event) => {
     await emitAck(event);
@@ -356,6 +363,17 @@ function PauseMenu({ onClose, story, battle }) {
             {story && battle && <button className="btn big secondary" onClick={() => setConfirm('retry')}>🔁 Repetir capítulo</button>}
             <button className="btn big secondary" onClick={() => setConfirm('host:lobby')}>🏠 Volver al lobby</button>
           </>
+        )}
+        {joinUrl && (
+          <div className="rejoin">
+            <QRCode text={joinUrl} size={170} />
+            <div>
+              <strong>¿Se le ha cerrado a alguien?</strong>
+              <p>Que escanee el QR y escriba <b>el mismo nombre</b> que tenía. Vuelve con sus cartas.</p>
+              <p className="room-code-small">Sala {room.code}</p>
+              {lost.length > 0 && <p className="lost-list">📵 Sin conexión: {lost.map((p) => p.name).join(', ')}</p>}
+            </div>
+          </div>
         )}
       </div>
     </div>

@@ -1,5 +1,6 @@
 // Voz del narrador con la síntesis de voz del navegador (funciona sin internet en Windows).
 import { isMuted } from './sfx.js';
+import { duckMusic } from './music.js';
 
 let voice;
 function pickVoice() {
@@ -25,7 +26,9 @@ export function speak(text, { rate = 1.08 } = {}) {
   u.lang = voice.lang;
   u.rate = rate;
   u.pitch = 1;
-  u.volume = 0.9;
+  u.volume = 1;
+  u.onstart = () => duckMusic(true);
+  u.onend = u.onerror = () => duckMusic(false);
   synth.speak(u);
 }
 

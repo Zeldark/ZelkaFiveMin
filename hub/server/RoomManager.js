@@ -189,10 +189,19 @@ export class Room {
   addPlayer(socket, rawName, avatar) {
     const name = cleanName(rawName);
     if (!name) return { ok: false, error: 'Escribe un nombre' };
+    const same = [...this.players.values()].find((p) => p.name.toLowerCase() === name.toLowerCase());
+    // Volver a entrar: si el móvil perdió la sesión (se cerró el navegador, otro navegador...),
+    // con el mismo nombre recupera su sitio. En partida vale siempre; en el lobby, si estaba desconectado.
+    if (same && (this.phase !== 'lobby' || !same.socketId)) {
+      this.attachPlayer(socket, same);
+      return { ok: true, playerId: same.id, token: same.token, code: this.code, rejoined: true };
+    }
+    if (same) return { ok: false, error: 'Ese nombre ya está cogido' };
+    if (this.phase !== 'lobby') {
+      const lost = [...this.players.values()].filter((p) => !p.socketId).map((p) => p.name);
+      return { ok: false, error: lost.length ? `La partida ya ha empezado. Si se te ha cerrado, escribe tu nombre exacto: ${lost.join(', ')}` : 'La partida ya ha empezado. Si se te ha cerrado, escribe exactamente el mismo nombre que tenías.' };
+    }
     if (this.players.size >= this.plugin.maxPlayers) return { ok: false, error: 'La sala está llena' };
-    if (this.phase !== 'lobby') return { ok: false, error: 'La partida ya ha empezado' };
-    const taken = [...this.players.values()].some((p) => p.name.toLowerCase() === name.toLowerCase());
-    if (taken) return { ok: false, error: 'Ese nombre ya está cogido' };
     const player = { id: randomUUID(), name, avatar: String(avatar ?? '🥳').slice(0, 8), token: token(), socketId: null, joinedAt: Date.now() };
     this.players.set(player.id, player);
     this.attachPlayer(socket, player);
