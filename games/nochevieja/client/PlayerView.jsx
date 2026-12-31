@@ -162,6 +162,15 @@ export function PlayerView({ hub, view, me }) {
             </div>
           </div>
         )}
+        {ability && (
+          <button className={`btn ability top ${playing && cd <= 0 && !view.doubleNext ? 'ready' : ''}`} disabled={!playing || cd > 0} onClick={() => send({ type: 'ability' }, 'ability')}>
+            <AbilityIcon ability={ability} />
+            <span className="ability-label">
+              <strong>{view.doubleNext ? '¡Apuesta puesta!' : ability.name}</strong>
+              <span className="tiny">{cd > 0 ? `Recargando… ${Math.ceil(cd / 1000)} s` : ability.text}</span>
+            </span>
+          </button>
+        )}
       </header>
 
       {hint && <div className={`nv-hint ${asks.length ? 'ask' : ''} ${view.guide ? 'guide' : ''}`} key={view.guide?.step}>{hint}</div>}
@@ -192,12 +201,6 @@ export function PlayerView({ hub, view, me }) {
       </main>
 
       <footer className="nv-phone-bottom">
-        {ability && (
-          <button className="btn ability" disabled={!playing || cd > 0} onClick={() => send({ type: 'ability' }, 'ability')}>
-            <AbilityIcon ability={ability} /> {view.doubleNext ? '¡Apuesta puesta!' : ability.name}
-            <span className="small">{cd > 0 ? ` · ${Math.ceil(cd / 1000)} s` : ''}</span>
-          </button>
-        )}
         <TutorialButton className="help-btn inline" label="❓" compact />
         <span className="muted small">
           <Sprite className="hero-mini" art={view.hero?.art} fallback={view.hero?.emoji} /> <DeckIcon /> {view.deckCount}
