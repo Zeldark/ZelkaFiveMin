@@ -100,7 +100,7 @@ export function HostView({ hub, room, view, joinUrl }) {
       }
       case 'narrator':
       case 'guide':
-        speak(e.text);
+        speak(e.text, { audio: e.audio });
         break;
       case 'combo':
         float({ emoji: '⚡', text: `¡COMBO x${e.x}! ${nameOf(e.with)?.name ?? ''} + ${who?.name ?? ''}`, kind: `combo good ${e.x >= 3 ? 'big' : ''}` }, 1500);

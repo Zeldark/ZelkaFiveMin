@@ -65,8 +65,8 @@ export class StoryGame {
     this.api.emit(type, payload, to);
   }
 
-  #narrate(text) {
-    this.#emit('narrator', { text });
+  #narrate(text, audio = null) {
+    this.#emit('narrator', { text, audio });
   }
 
   #connected() {
@@ -117,7 +117,9 @@ export class StoryGame {
     });
   }
 
-  #showScene(scene, next, vars = {}) {
+  #showScene(scene, next, vars = {}, audio = null) {
+    const key = Object.keys(SCENES).find((k) => SCENES[k] === scene);
+    audio ??= key ? `hist-${key === 'resume' ? 'continuar' : key}` : null;
     const all = { bells: this.campaign.bells, missing: TOTAL_BELLS - this.campaign.bells, boss: this.lastWin?.boss ?? 'el jefe', ...vars };
     this.phase = 'scene';
     this.scene = { ...scene, title: fillStory(scene.title, all), text: fillStory(scene.text, all) };
@@ -125,7 +127,7 @@ export class StoryGame {
     this.ready = new Set();
     this.nextStep = next;
     this.#emit('story-scene', { title: this.scene.title });
-    this.#narrate(this.scene.text);
+    this.#narrate(this.scene.text, audio);
   }
 
   #advance() {
@@ -182,7 +184,7 @@ export class StoryGame {
       })),
       onResolve: (id) => this.#startBattle(ch.routes.find((r) => r.id === id)),
     });
-    this.#narrate(`Capítulo ${i + 1}: ${ch.title}. ${ch.text} Votad en el móvil.`);
+    this.#narrate(`Capítulo ${i + 1}: ${ch.title}. ${ch.text} Votad en el móvil.`, `hist-cap${i + 1}`);
   }
 
   #startVote({ kind, title, text, options, onResolve }) {
@@ -378,7 +380,7 @@ export class StoryGame {
       options: d.options.map((o) => ({ id: o.id, emoji: o.emoji, name: o.name, text: o.text })),
       onResolve: (id) => this.#applyDecision(d, d.options.find((o) => o.id === id)),
     });
-    this.#narrate(`${d.title}. ${this.scene.text}`);
+    this.#narrate(`${d.title}. ${this.scene.text}`, `hist-decision-${d.id}`);
   }
 
   #applyDecision(d, opt) {
@@ -399,7 +401,7 @@ export class StoryGame {
     const nextChapter = c.chapter + 1;
     c.resume = { chapter: nextChapter, step: 'map' };
     this.#save();
-    this.#showScene({ title: `${opt.emoji} ${opt.name}`, text: [opt.result, ...notes].join(' '), art: d.art, emoji: opt.emoji }, () => this.#enterChapter(nextChapter));
+    this.#showScene({ title: `${opt.emoji} ${opt.name}`, text: [opt.result, ...notes].join(' '), art: d.art, emoji: opt.emoji }, () => this.#enterChapter(nextChapter), {}, `hist-${d.id}-${opt.id}`);
   }
 
   #ending(battle) {
@@ -419,7 +421,7 @@ export class StoryGame {
       console.error('[historia] no se pudo guardar el final:', err.message);
     }
     this.#emit(id === 'malo' ? 'defeat-game' : 'victory', { reason: e.title });
-    this.#narrate(`${e.title}. ${this.scene.text}`);
+    this.#narrate(`${e.title}. ${this.scene.text}`, id === 'agridulce' ? `hist-final-agridulce-${c.bells >= 11 ? 11 : 10}` : `hist-final-${id}`);
   }
 
   // ======================= Acciones =======================

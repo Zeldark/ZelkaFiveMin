@@ -1,6 +1,6 @@
 // Motor autoritativo de "Nochevieja en la Mazmorra".
 import { SYMBOL_KEYS } from '../shared/symbols.js';
-import { GUIDE, LINES, fill } from './narrator.js';
+import { GUIDE, LINES, fill, voiceId } from './narrator.js';
 
 const SYMBOL_NAME = { sword: 'espada', shield: 'escudo', arrow: 'flecha', magic: 'magia' };
 const PLURAL = { sword: 'espadas', shield: 'escudos', arrow: 'flechas', magic: 'magia' };
@@ -124,10 +124,14 @@ export class NocheviejaGame {
     if (!force && this.narration && now - this.narration.at < 4000) return;
     if (chance < 1 && this.random() > chance) return;
     let list = key.split('.').reduce((o, k) => o?.[k], LINES);
-    if (!Array.isArray(list)) list = LINES.event.default;
-    const text = fill(list[Math.floor(this.random() * list.length)], vars);
+    if (!Array.isArray(list)) {
+      list = LINES.event.default;
+      key = 'event.default';
+    }
+    const index = Math.floor(this.random() * list.length);
+    const text = fill(list[index], vars);
     this.narration = { id: this.nextId++, text, at: now };
-    this.api.emit('narrator', { text });
+    this.api.emit('narrator', { text, audio: voiceId(key, index, vars) });
   }
 
   #sayText(text) {
@@ -140,7 +144,7 @@ export class NocheviejaGame {
   #guideTo(index) {
     if (!this.guide || index >= GUIDE.length || index === this.guide.step) return;
     this.guide = { step: index, since: this.api.now() };
-    this.api.emit('guide', { text: GUIDE[index].text, step: index });
+    this.api.emit('guide', { text: GUIDE[index].text, step: index, audio: `guia-${GUIDE[index].id}` });
   }
 
   #guideOn(trigger) {
