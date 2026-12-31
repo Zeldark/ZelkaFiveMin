@@ -52,7 +52,7 @@ export const GUIDE = [
   { id: 'hola', text: '👋 Mirad vuestro móvil: esas son vuestras cartas. El monstruo de la tele pide unos símbolos.', until: 'time', ms: 6000 },
   { id: 'jugar', text: '👉 Tocad en el móvil las cartas que BRILLAN. Entre todos, completad lo que pide el monstruo.', until: 'defeated' },
   { id: 'papelera', text: '🗑️ ¿Una carta no sirve? Tocad la papelera de encima para cambiarla por otra.', until: 'discard', ms: 15000 },
-  { id: 'habilidad', text: '✨ Abajo en el móvil está la habilidad de vuestro héroe. ¡Probadla!', until: 'ability', ms: 15000 },
+  { id: 'habilidad', text: '✨ En el móvil, debajo de lo que pide el enemigo, está la habilidad de vuestro héroe. Cuando brilla, ¡usadla!', until: 'ability', ms: 15000 },
   { id: 'pedir', text: '📣 Si falta algo, usad los botones «Pedir» del móvil: a quien lo tenga le vibrará.', until: 'defeated' },
   { id: 'evento', text: '⚡ ¡EVENTO! Si no se hace nada, pasa algo malo. Quien tenga CONFETI 🎊, ¡que lo toque ya!', until: 'event-done' },
   { id: 'combo', text: '⚡ Truco: si dos tiráis el MISMO símbolo a la vez, cuenta uno extra. ¡Contad 3, 2, 1!', until: 'defeated' },

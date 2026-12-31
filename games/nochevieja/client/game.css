@@ -436,3 +436,12 @@ span.scene-art { display: grid; place-items: center; aspect-ratio: 16 / 9; backg
 .room-code-small { font-size: 1.4rem; font-weight: 900; letter-spacing: 0.15em; color: var(--gold); }
 .lost-list { color: #ff9a9a; font-weight: 800; }
 .lost-banner { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 61; background: #5a1020ee; color: #fff; border: 2px solid #ff7a7a; border-radius: 99px; padding: 8px 18px; font-weight: 800; font-size: 1.05rem; cursor: pointer; animation: awardIn 0.3s; }
+
+.btn.ability.top { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; padding: 8px 12px; text-align: left; border-radius: 14px; }
+.btn.ability.top .sprite { width: 2.2em; height: 2.2em; flex: none; }
+.ability-label { display: flex; flex-direction: column; line-height: 1.15; }
+.btn.ability.top:disabled { opacity: 0.55; filter: saturate(0.4); }
+.btn.ability.top.ready { animation: abilityReady 1.4s ease-in-out infinite; }
+@keyframes abilityReady { 0%, 100% { box-shadow: 0 0 0 0 #5ee7ff88; } 50% { box-shadow: 0 0 0 6px #5ee7ff00, 0 0 18px #5ee7ffaa; } }
+.btn.ability.top .tiny { color: #041026; opacity: 0.8; font-weight: 700; font-size: 0.8rem; }
+.btn.ability.top:disabled { opacity: 0.7; }

@@ -115,7 +115,7 @@ export const STEPS = [
     pics: Object.values(HEROES).map((h) => ({ art: h.art, emoji: h.emoji })),
     body: (
       <>
-        <p>Abajo en el móvil tienes un <strong>botón con tu habilidad</strong>. Úsala cuando quieras; luego tarda un rato en recargarse.</p>
+        <p>Arriba en el móvil, debajo de lo que pide el enemigo, tienes un <strong>botón con tu habilidad</strong>. Cuando brilla está lista: úsala; luego tarda un rato en recargarse.</p>
         <ul className="tut-heroes">
           {Object.values(HEROES).map((h) => (
             <li key={h.id}>
