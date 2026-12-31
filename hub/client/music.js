@@ -1,7 +1,7 @@
 // Música chiptune de 16 bits sintetizada con Web Audio. Composiciones originales.
 // Secuenciador por semicorcheas con planificación anticipada (lookahead).
 import { useEffect } from 'react';
-import { audio, isMuted } from './sfx.js';
+import { audio, isMuted, output } from './sfx.js';
 
 const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 function freq(name) {
@@ -92,6 +92,11 @@ for (const t of Object.values(TRACKS)) {
 }
 
 let pulse25, pulse12, master, noiseBuf;
+let ducked = false;
+/** Baja la música mientras habla el narrador, para que se le entienda. */
+export function duckMusic(on) {
+  ducked = on;
+}
 function setup(a) {
   if (master) return;
   const wave = (duty) => {
@@ -104,7 +109,7 @@ function setup(a) {
   pulse12 = wave(0.125);
   master = a.createGain();
   master.gain.value = 0.5;
-  master.connect(a.destination);
+  master.connect(output());
   noiseBuf = a.createBuffer(1, a.sampleRate * 0.3, a.sampleRate);
   const d = noiseBuf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -157,7 +162,7 @@ function schedule() {
   const t = TRACKS[state.track];
   if (!a || !t) return;
   setup(a);
-  master.gain.value = isMuted() ? 0 : 0.5 * t.vol;
+  master.gain.value = isMuted() ? 0 : 0.85 * t.vol * (ducked ? 0.35 : 1);
   const stepDur = 60 / (t.bpm * (state.fast ? 1.15 : 1)) / 4;
   if (state.next < a.currentTime) state.next = a.currentTime + 0.05;
   while (state.next < a.currentTime + 0.15) {

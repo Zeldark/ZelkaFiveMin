@@ -55,17 +55,17 @@ export function HostScreen({ games, defaultGameId }) {
   if (!room) return <div className="screen center"><p className="muted">{connected ? 'Creando sala…' : 'Conectando con el servidor…'}</p></div>;
 
   const game = games[room.gameId];
+  const joinUrl = `${base}/j/${room.code}`;
   if (room.phase === 'playing' && game) {
     return (
       <>
         {!connected && <div className="banner">Reconectando…</div>}
         <MuteButton />
-        <game.HostView hub={hub} room={room} view={view} />
+        <game.HostView hub={hub} room={room} view={view} joinUrl={joinUrl} />
       </>
     );
   }
 
-  const joinUrl = `${base}/j/${room.code}`;
   const enough = room.players.length >= room.minPlayers;
   const start = async () => {
     storage.set('options', options);
