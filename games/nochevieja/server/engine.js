@@ -1,4 +1,4 @@
-// Motor autoritativo de "Nochevieja en la Mazmorra".
+// Motor autoritativo de "¡Que no den las doce!".
 import { SYMBOL_KEYS } from '../shared/symbols.js';
 import { GUIDE, LINES, fill, voiceId } from './narrator.js';
 

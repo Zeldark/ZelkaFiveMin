@@ -1,4 +1,4 @@
-// Nochevieja en la Mazmorra — plugin de servidor.
+// ¡Que no den las doce! — plugin de servidor.
 import { NocheviejaGame } from './engine.js';
 import { PRACTICE_BOSS, PRACTICE_STAGE } from './content.js';
 import { createRecordsStore } from './records.js';

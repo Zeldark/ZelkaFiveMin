@@ -1,4 +1,4 @@
-// Récords y logros de "Nochevieja en la Mazmorra", guardados en el portátil (data/records-nochevieja.json).
+// Récords y logros de "¡Que no den las doce!", guardados en el portátil (data/records-nochevieja.json).
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
