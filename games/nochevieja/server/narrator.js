@@ -58,3 +58,29 @@ export const GUIDE = [
   { id: 'combo', text: '⚡ Truco: si dos tiráis el MISMO símbolo a la vez, cuenta uno extra. ¡Contad 3, 2, 1!', until: 'defeated' },
   { id: 'jefe', text: '👑 ¡El jefe! Pide muchos símbolos: todos a la vez y hablando. ¡A por él!', until: 'boss-down' },
 ];
+
+/** Jefes con frase grabada propia (archivo narr-jefe-<id>.mp3). */
+const BOSS_VOICE = {
+  'El Rey del Turrón Duro': 'rey-turron', 'La Reina de las Serpentinas': 'reina-serpentinas', 'La Bruja del Cava Caliente': 'bruja-cava',
+  'El Dragón de la Traca': 'dragon-traca', 'El Último Segundo del Año': 'ultimo-segundo', 'El Gran Cotillón Viviente': 'gran-cotillon',
+  'El Portero de Prácticas': 'portero-practicas', 'La Araña Reina de la Guirnalda': 'arana-reina', 'El Gran Yeti de la Nevera': 'gran-yeti',
+  'Don Tictac, el Ladrón de Campanadas': 'don-tictac',
+};
+const SIMPLE = {
+  start: 'narr-start', elite: 'narr-elite', cancelled: 'narr-evento-anulado', applied: 'narr-evento-tarde', combo: 'narr-combo',
+  bossDown: 'narr-jefe-cae', warning: 'narr-aviso30', upgrade: 'narr-mejora', bells: 'narr-campanadas', won: 'narr-victoria', lost: 'narr-derrota',
+};
+const PLURAL_ID = { espadas: 'espadas', escudos: 'escudos', flechas: 'flechas', magia: 'magia', espada: 'espadas', escudo: 'escudos', flecha: 'flechas' };
+
+/** Nombre del audio grabado (sin .mp3) para una frase del narrador; null si no hay grabación. */
+export function voiceId(key, index, vars = {}) {
+  if (SIMPLE[key]) return `${SIMPLE[key]}-${index + 1}`;
+  if (key.startsWith('stage.')) return `narr-planta${Number(key.split('.')[1]) + 1}-${index + 1}`;
+  if (key.startsWith('event.')) return `narr-evento-${key.slice(6)}-${index + 1}`;
+  if (key === 'boss') return BOSS_VOICE[vars.enemy] ? `narr-jefe-${BOSS_VOICE[vars.enemy]}` : `narr-jefe-${(index % 2) + 1}`;
+  const sym = PLURAL_ID[vars.symbol];
+  if (key === 'noOne' && sym) return `narr-nadie-${sym}`;
+  if (key === 'stall' && sym) return `narr-parado-${sym}`;
+  if (key === 'almost' && sym) return `narr-falta1-${sym}`;
+  return null;
+}
