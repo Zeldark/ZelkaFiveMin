@@ -19,7 +19,7 @@ const DIFFICULTY = {
 
 export default {
   id: 'nochevieja',
-  name: 'Nochevieja en la Mazmorra',
+  name: '¡Que no den las doce!',
   minPlayers: 2,
   maxPlayers: 8,
   getRecords: () => records.get(),

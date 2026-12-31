@@ -1,5 +1,5 @@
 #!/bin/bash
-# Nochevieja en la Mazmorra - modo fiesta local para Mac (doble clic).
+# ¡Que no den las doce! - modo fiesta local para Mac (doble clic).
 cd "$(dirname "$0")"
 
 fallo() {
@@ -12,7 +12,7 @@ fallo() {
 
 echo
 echo " ==============================================="
-echo "    NOCHEVIEJA EN LA MAZMORRA - modo fiesta local"
+echo "    ¡QUE NO DEN LAS DOCE! - modo fiesta local"
 echo " ==============================================="
 echo
 

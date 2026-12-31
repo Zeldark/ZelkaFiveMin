@@ -7,8 +7,8 @@ import './game.css';
 
 export default {
   id: 'nochevieja',
-  title: 'Nochevieja en la Mazmorra',
-  logo: 'logo/logo.png',
+  title: '¡Que no den las doce!',
+  logo: 'logo/logo-que-no-den-las-doce.png',
   lobbyBg: 'fondos/bg-lobby.jpg',
   tagline: 'Derrotad a los monstruos de la resaca antes de que suenen las campanadas',
   HostView,

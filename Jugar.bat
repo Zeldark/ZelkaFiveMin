@@ -1,11 +1,11 @@
 @echo off
 chcp 65001 >nul
-title Nochevieja en la Mazmorra
+title Que no den las doce
 cd /d "%~dp0"
 
 echo.
 echo  ===============================================
-echo     NOCHEVIEJA EN LA MAZMORRA - modo fiesta local
+echo     QUE NO DEN LAS DOCE - modo fiesta local
 echo  ===============================================
 echo.
 

@@ -2,7 +2,7 @@
 
 Hub de juegos de fiesta: una **pantalla grande** (TV o portátil) hace de host y cada jugador se une **escaneando un QR con el móvil**, sin instalar nada ni crear cuentas.
 
-Primer juego: **Nochevieja en la Mazmorra**, un juego de cartas cooperativo y contrarreloj (original): el grupo tiene que derrotar a los monstruos de la resaca lanzando cartas desde el móvil antes de que se acabe el tiempo.
+Primer juego: **¡Que no den las doce!**, un juego de cartas cooperativo y contrarreloj (original): el grupo tiene que derrotar a los monstruos de la resaca lanzando cartas desde el móvil antes de que se acabe el tiempo.
 
 ## Cómo jugar en la fiesta (Windows + wifi de casa)
 
